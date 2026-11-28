@@ -1,0 +1,79 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: en defensa el primer paso se pierde en los talones; tras el partido after-work, plantado sobre los talones te pasan; pies a la anchura de hombros, rodillas dobladas, peso en la parte delantera del pie y 3 series de 10 s de pies rápidos (estilo historia)",
+ "scenes": [
+  {
+   "say": "¿Sabías que en defensa el primer paso lo pierdes antes de que el rival bote? En tus talones.",
+   "scene": "heels",
+   "hi": [
+    "defensa",
+    "primer",
+    "paso",
+    "talones"
+   ]
+  },
+  {
+   "say": "Partido después del trabajo: vas cansado, plantado sobre los talones, él amaga… y te pasa.",
+   "scene": "blowby",
+   "hi": [
+    "trabajo",
+    "cansado",
+    "plantado",
+    "talones",
+    "amaga"
+   ]
+  },
+  {
+   "say": "Pies a la anchura de los hombros, rodillas dobladas y el peso en los dedos. Tres series de diez segundos de pies rápidos.",
+   "scene": "stance",
+   "hi": [
+    "hombros",
+    "rodillas",
+    "peso",
+    "dedos",
+    "tres",
+    "diez",
+    "rápidos"
+   ]
+  },
+  {
+   "say": "Para arrancar, FORGE: placa de carbono que flexiona, talón amortiguado y soporte de arco. En nuestro perfil.",
+   "scene": "plate",
+   "hi": [
+    "FORGE",
+    "carbono",
+    "talón",
+    "arco",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Mándaselo a tu compañero. ¿Al acabar, cuántas veces te ganaron el primer paso?",
+   "scene": "hoop",
+   "cta": true,
+   "hi": [
+    "compañero",
+    "acabar",
+    "primer",
+    "paso"
+   ]
+  }
+ ],
+ "caption": "¿Sabías que en defensa el primer paso lo pierdes antes de que el rival bote? 🏀 Partido después del trabajo: vas cansado, plantado sobre los talones, él amaga… y te pasa.\n\n👉 Pies a la anchura de los hombros\n👉 Rodillas dobladas y el peso en la parte de los dedos, no en los talones\n👉 3 series de 10 segundos de pies rápidos\n\nMándaselo a tu compañero de equipo. ¿Cuántas veces te ganaron hoy el primer paso? 👇",
+ "hashtags": [
+  "#baloncesto",
+  "#basket",
+  "#baloncestoamateur",
+  "#defensa",
+  "#basketespaña",
+  "#fetbull"
+ ],
+ "tiktok_title": "En defensa, el primer paso se pierde en los talones",
+ "music": {
+  "bpm": 98,
+  "key": "D"
+ }
+}
