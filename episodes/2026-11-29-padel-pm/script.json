@@ -1,0 +1,18 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: volver a por el globo sin correr de espaldas; tras el partido after-work, retroceder a ciegas y tropezar; girar la cadera hacia la pared, correr de lado con pasos cruzados mirando la bola por encima del hombro y practicar 5 globos así (estilo historia)",
+ "scenes": [
+  {"say": "¿Te tiran un globo y corres hacia atrás de espaldas, mirando al cielo?", "scene": "lob", "hi": ["globo", "espaldas", "cielo"]},
+  {"say": "Partido después del trabajo: subes a la red, la bola te pasa por encima, retrocedes a ciegas… y tropiezas.", "scene": "backpedal", "hi": ["trabajo", "red", "encima", "ciegas", "tropiezas"]},
+  {"say": "Gira la cadera hacia la pared, corre de lado con pasos cruzados y mira la bola por encima del hombro. Practica cinco globos así.", "scene": "crossover", "hi": ["cadera", "pared", "lado", "cruzados", "hombro", "cinco"]},
+  {"say": "Para girar y frenar, FORGE: soporte de arco, talón amortiguado y placa de carbono. En nuestro perfil.", "scene": "plate", "hi": ["FORGE", "arco", "talón", "carbono", "perfil"]},
+  {"say": "Guárdalo para tu próximo partido. ¿Tú vas a por el globo o se lo dejas al compañero?", "scene": "end", "cta": true, "hi": ["Guárdalo", "partido", "globo", "compañero"]}
+ ],
+ "caption": "¿Te tiran un globo y corres hacia atrás de espaldas, mirando al cielo? 🎾 Partido después del trabajo: subes a la red, la bola te pasa por encima, retrocedes a ciegas… y tropiezas.\n\n👉 Gira la cadera y el pie hacia la pared\n👉 Corre de lado, con pasos cruzados\n👉 Mira la bola por encima del hombro\n👉 Practica 5 globos seguidos así\n\nGuárdalo para tu próximo partido. ¿Tú vas a por el globo o se lo dejas al compañero? 👇",
+ "hashtags": ["#padel", "#padelamateur", "#consejospadel", "#globo", "#padelespaña", "#fetbull"],
+ "tiktok_title": "Deja de correr de espaldas cuando te tiran un globo",
+ "music": {"bpm": 104, "key": "F"}
+}

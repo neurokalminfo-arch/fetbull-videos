@@ -1103,7 +1103,108 @@ const SCENES = {
     if (lab) label(lab[0], 470, 1520, { a: lab[1], size: 40, bg: lab[2], fg: lab[3], s: .85 + .15 * eout(lab[1]) });
     vignette(.6);
   },
+  // --- 2026-11-29 (pádel): gancho oscuro + lima; el globo pasa por encima y el jugador retrocede de espaldas mirando al cielo
+  lob(u, S) {
+    const kg = S.at('globo'), ke = S.at('espaldas'), kc = S.at('cielo');
+    ctx.fillStyle = vgrad('#020406', '#0a1608'); ctx.fillRect(0, 0, W, H);
+    stars(21, 90, 1100, .7);
+    ctx.fillStyle = rgrad(540, 760, 700, 'rgba(200,240,49,.12)', 'rgba(200,240,49,0)'); ctx.fillRect(0, 0, W, H);
+    const gy = 1362; padelSide(gy, 'rgba(200,240,49,', '#0e1a08', '#040602');
+    // el globo: arco enorme de derecha a izquierda, se repite
+    const bt = clamp((u - kg + .3) / 1.6), cyc = bt >= 1 ? ((u - kg - 1.3) % 2.2) / 2.2 : bt;
+    const arc = q => [lerp(980, 60, q), 1150 - Math.sin(Math.PI * q) * 560];
+    if (u > kg - .3) {
+      for (let i = 1; i < 14; i++) { const q = Math.max(0, cyc - i * .018); const [x, y] = arc(q); ctx.save(); ctx.globalAlpha = .5 * (14 - i) / 14; ctx.fillStyle = LIME; ctx.beginPath(); ctx.arc(x, y, 30 - i, 0, 7); ctx.fill(); ctx.restore(); }
+      const [bx, by] = arc(cyc); ctx.save(); ctx.fillStyle = '#e8ff7a'; ctx.shadowColor = LIME; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(bx, by, 34, 0, 7); ctx.fill(); ctx.restore();
+    }
+    // jugador retrocediendo de espaldas (mira a la derecha, se mueve a la izquierda), tronco echado atrás
+    const back = clamp((u - ke + .6) / 1.2), x = lerp(700, 470, ease(back)) + Math.sin(u * 1.3) * 12;
+    const p = mix(POSE.ready, { ...walk(-u * 9), tor: R(-16), sb: R(-150), eb: R(20), sf: R(-120), ef: R(30) }, clamp(back * 1.5));
+    p.x = x; p.s = 1.05; p.y = gy - 316 * 1.05 - 14; p.racket = true; p.racketA = R(-20); const F = figure(p);
+    // mirada al cielo
+    const ac = clamp((u - kc + .2) / .4);
+    if (ac > 0) { ctx.save(); ctx.globalAlpha = ac * .8; ctx.setLineDash([6, 16]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(F.head[0] + 20, F.head[1] - 30); ctx.lineTo(F.head[0] + 140, F.head[1] - 420); ctx.stroke(); ctx.restore(); }
+    // flecha hacia atrás + etiqueta
+    const ae = clamp((u - ke + .2) / .4);
+    if (ae > 0) { ctx.save(); ctx.globalAlpha = ae; glowLine(x + 120, gy + 70, x - 200, gy + 70, '#ff4a3a', 8, 24); ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.moveTo(x - 230, gy + 70); ctx.lineTo(x - 190, gy + 44); ctx.lineTo(x - 190, gy + 96); ctx.fill(); ctx.restore();
+      label('DE ESPALDAS', 520, gy + 170, { a: ae, size: 44, bg: '#ff4a3a', fg: '#fff', s: .85 + .15 * eout(ae) }); }
+    vignette(.6);
+  },
+  // atardecer cálido: sube a la red, la bola le pasa por encima, retrocede a ciegas y tropieza cerca del cristal
+  backpedal(u, S) {
+    ctx.fillStyle = vgrad('#1c0906', '#6a2a10', 0, 1360); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = rgrad(760, 760, 560, 'rgba(255,170,80,.5)', 'rgba(255,170,80,0)'); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,205,130,.9)'; ctx.beginPath(); ctx.arc(760, 900, 110, Math.PI, 0); ctx.fill();
+    const gy = 1362; padelSide(gy, 'rgba(255,190,120,', '#6a2c12', '#1c0a04');
+    const kr = S.at('red'), ke = S.at('encima'), kc = S.at('ciegas'), kt = S.at('tropiezas');
+    // fase 1: sube a la red (derecha); fase 2: retrocede hacia el cristal (izquierda); fase 3: tropieza
+    const upP = ease(clamp((u - kr + .8) / .9)), bk = ease(clamp((u - ke) / Math.max(.6, kt - ke))), tr = eout(clamp((u - kt + .05) / .45));
+    const x = lerp(lerp(420, 720, upP), 300, bk);
+    let p;
+    if (bk <= 0) { p = upP < 1 ? { ...walk(u * 11), tor: R(12) } : { ...POSE.ready }; }
+    else p = { ...walk(-u * 12), tor: R(-14), sf: R(-130), ef: R(30), racketA: R(-30) };
+    if (tr > 0) p = mix(p, { ...POSE.ready, tor: R(-38), hb: R(-40), kb: R(10), hf: R(50), kf: R(20), sb: R(-170), eb: R(10), sf: R(-110), ef: R(10) }, tr);
+    p.x = x - 30 * tr; p.s = 1.0; p.y = gy - 316 - 14 + 40 * tr; p.racket = true; const F = figure(p);
+    // la bola le pasa por encima
+    const bt = clamp((u - ke + .5) / 1.2);
+    if (bt > 0 && bt < 1) { const bx = lerp(900, 120, bt), by = 1000 - Math.sin(Math.PI * bt) * 520; ctx.save(); ctx.fillStyle = '#e8ff7a'; ctx.shadowColor = LIME; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(bx, by, 26, 0, 7); ctx.fill(); ctx.restore(); }
+    if (u > ke - .2 && u < kc - .2) label('¡POR ENCIMA!', 560, 620, { a: clamp((u - ke + .2) / .3), size: 44, bg: '#ffb36b' });
+    // a ciegas: venda/ojos tachados sobre la cabeza
+    const ac = clamp((u - kc + .2) / .3);
+    if (ac > 0 && tr < 1) { ctx.save(); ctx.globalAlpha = ac * (1 - tr); ctx.strokeStyle = '#ff4a3a'; ctx.lineWidth = 10; ctx.shadowColor = '#ff4a3a'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.moveTo(F.head[0] - 50, F.head[1] - 10); ctx.lineTo(F.head[0] + 50, F.head[1] - 10); ctx.stroke(); ctx.restore(); label('A CIEGAS', 560, 620, { a: ac * (1 - tr), size: 44, bg: '#ff4a3a', fg: '#fff' }); }
+    // tropiezo: destello y estrellitas junto al pie
+    if (tr > 0) {
+      ctx.save(); ctx.globalAlpha = tr * (.5 + .3 * Math.sin(u * 14)); ctx.fillStyle = rgrad(F.lb.toe[0], gy, 220, 'rgba(255,74,58,.7)', 'rgba(255,74,58,0)'); ctx.fillRect(0, gy - 300, 700, 500); ctx.restore();
+      for (let i = 0; i < 5; i++) { const a = u * 4 + i * 1.26; ctx.save(); ctx.globalAlpha = tr; ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(F.head[0] + Math.cos(a) * 80, F.head[1] - 60 + Math.sin(a) * 26, 9, 0, 7); ctx.fill(); ctx.restore(); }
+      label('¡TROPIEZO!', 560, 620, { a: tr, size: 52, bg: '#ff4a3a', fg: '#fff', s: .85 + .15 * tr });
+    }
+    vignette(.55);
+  },
+  // azul frío: gira la cadera hacia la pared, corre de lado con pasos cruzados mirando la bola por encima del hombro; contador 5 globos
+  crossover(u, S) {
+    ctx.fillStyle = vgrad('#03101e', '#0b2a48', 0, 1360); ctx.fillRect(0, 0, W, H);
+    stars(31, 50, 600, .4);
+    ctx.fillStyle = rgrad(300, 500, 700, 'rgba(120,190,255,.22)', 'rgba(0,0,0,0)'); ctx.fillRect(0, 0, W, H);
+    const gy = 1362; padelSide(gy, 'rgba(160,210,255,', '#0d3050', '#03101e');
+    const kc = S.at('cadera'), kl = S.at('lado'), kx = S.at('cruzados'), kh = S.at('hombro'), k5 = S.at('cinco');
+    // giro: de mirar a la red (derecha) a mirar a la pared (izquierda)
+    const turn = ease(clamp((u - kc + .1) / .5)), sx = Math.cos(Math.PI * turn);
+    const run = clamp((u - kl + .1) / Math.max(1, k5 - kl)), cyc = (u - kl) % 1.6 / 1.6;
+    const x = turn < 1 ? 640 : lerp(640, 380, Math.sin(Math.PI * cyc) ** 2 * (run > 0 ? 1 : 0));
+    let p = turn < 1 ? { ...POSE.ready } : (run > 0 ? { ...walk(u * 10), tor: R(8), hb: Math.sin(u * 10) * R(34), hf: -Math.sin(u * 10) * R(34) } : { ...POSE.ready });
+    p.sb = R(-40); p.eb = R(60);
+    p.x = x; p.s = 1.0; p.y = gy - 316 - 14 - (run > 0 && turn >= 1 ? Math.abs(Math.sin(u * 10)) * 14 : 0); p.racket = true; p.racketA = R(-160);
+    ctx.save(); ctx.translate(x, 0); ctx.scale(Math.abs(sx) < .12 ? .12 * Math.sign(sx || 1) : sx, 1); ctx.translate(-x, 0); const F = figure(p); ctx.restore();
+    const headX = x + (F.head[0] - x) * sx, headY = F.head[1];
+    if (turn > 0) label('CADERA A LA PARED', 540, 640, { a: clamp(turn * 2) * (u < kx - .1 ? 1 : 0), size: 42, bg: '#9cc8ff', fg: '#06101e' });
+    // huellas cruzadas
+    const ax = clamp((u - kx + .2) / .4);
+    if (ax > 0) {
+      for (let i = 0; i < 6; i++) { const fx = 760 - i * 90, fy = gy + 60 + (i % 2 ? -26 : 26); const a = clamp((ax * 6 - i)); ctx.save(); ctx.globalAlpha = a; ctx.translate(fx, fy); ctx.rotate(i % 2 ? .35 : -.35); ctx.fillStyle = LIME; ctx.shadowColor = LIME; ctx.shadowBlur = 20; ctx.beginPath(); ctx.ellipse(0, 0, 30, 13, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      if (u < kh - .1) label('PASOS CRUZADOS', 540, 640, { a: ax, size: 42 });
+    }
+    // la bola arriba a la derecha y la línea de mirada por encima del hombro
+    const bx = 820, by = 760 + Math.sin(u * 1.5) * 40;
+    ctx.save(); ctx.fillStyle = '#e8ff7a'; ctx.shadowColor = LIME; ctx.shadowBlur = 45; ctx.beginPath(); ctx.arc(bx, by, 30, 0, 7); ctx.fill(); ctx.restore();
+    const ah = clamp((u - kh + .2) / .4);
+    if (ah > 0) { ctx.save(); ctx.globalAlpha = ah; ctx.setLineDash([10, 16]); ctx.strokeStyle = LIME; ctx.lineWidth = 6; ctx.shadowColor = LIME; ctx.shadowBlur = 20; ctx.beginPath(); ctx.moveTo(headX, headY - 10); ctx.lineTo(lerp(headX, bx - 30, ah), lerp(headY - 10, by + 20, ah)); ctx.stroke(); ctx.restore();
+      if (u < k5 - .1) label('OJOS EN LA BOLA', 540, 640, { a: ah, size: 42 }); }
+    // contador de 5 globos
+    if (u > k5 - .2) { const n = Math.min(5, 1 + Math.floor((u - k5 + .2) / .35)); const a = clamp((u - k5 + .2) / .3); ctx.save(); ctx.globalAlpha = a; bigText(['*' + n + ' / 5'], 540, 560, 150); ctx.font = '800 34px Inter'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('GLOBOS ASÍ', 540, 615); ctx.restore(); }
+    vignette(.55);
+  },
 };
+// pista de pádel vista de lado: cristal de fondo a la izquierda, red a la derecha; col = 'rgba(r,g,b,' (sin alfa)
+function padelSide(gy, col, f1, f2) {
+  ctx.fillStyle = col + '.07)'; ctx.fillRect(40, 640, 230, gy - 640);
+  ctx.strokeStyle = col + '.45)'; ctx.lineWidth = 5; for (let i = 0; i < 2; i++) ctx.strokeRect(40 + i * 115, 640, 115, gy - 640);
+  ctx.strokeStyle = col + '.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(60, 700); ctx.lineTo(140, 620 + 200); ctx.moveTo(170, 700); ctx.lineTo(250, 820); ctx.stroke();
+  ctx.fillStyle = vgrad(f1, f2, gy, H); ctx.fillRect(0, gy, W, H - gy);
+  glowLine(0, gy, W, gy, col + '.85)', 5, 20);
+  // red a la derecha
+  ctx.strokeStyle = col + '.35)'; ctx.lineWidth = 2; for (let y = gy - 150; y < gy; y += 18) { ctx.beginPath(); ctx.moveTo(880, y); ctx.lineTo(1080, y); ctx.stroke(); }
+  glowLine(880, gy - 150, 1080, gy - 150, col + '.9)', 5, 12); ctx.fillStyle = col + '.8)'; ctx.fillRect(872, gy - 170, 14, 170);
+}
 // pista de tenis de tierra batida vista de lado: 'night' (oscuro + rojo), 'sunset' (cálido), 'cold' (azul)
 function clayCourt(u, mood) {
   const sky = { night: ['#07050a', '#1a0d10'], sunset: ['#2a0f08', '#7a3414'], cold: ['#03101e', '#0b2a48'] }[mood];
@@ -1174,7 +1275,7 @@ function captions(t) {
 }
 
 // ---------- transiciones de cámara ----------
-const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan' };
+const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan' };
 window.render = function (t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
   let i = SS.findIndex((S, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;
