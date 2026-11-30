@@ -1,0 +1,79 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "voley",
+ "level": "principiante",
+ "topic": "Vóley: en la recepción el balón sale disparado porque golpeas con los brazos; tras el partido after-work llegas tarde y lo mandas a la grada; llegar antes con los pies, rodillas flexionadas, brazos quietos y juntos y que empujen las piernas; 10 recepciones contra la pared (estilo historia)",
+ "scenes": [
+  {
+   "say": "¿Por qué el balón sale disparado de tus brazos cuando recibes el saque?",
+   "scene": "serve",
+   "hi": [
+    "balón",
+    "disparado",
+    "brazos",
+    "saque"
+   ]
+  },
+  {
+   "say": "El jueves, después del trabajo: llegas tarde, estiras los brazos, golpeas… y la bola acaba en la grada.",
+   "scene": "shank",
+   "hi": [
+    "jueves",
+    "trabajo",
+    "tarde",
+    "golpeas",
+    "grada"
+   ]
+  },
+  {
+   "say": "Llega antes con los pies, flexiona las rodillas y deja los brazos quietos. Empujan las piernas. Haz diez recepciones así contra la pared.",
+   "scene": "platform",
+   "hi": [
+    "pies",
+    "rodillas",
+    "quietos",
+    "piernas",
+    "diez",
+    "pared"
+   ]
+  },
+  {
+   "say": "Para esos pasos rápidos, FORGE: soporte de arco, talón amortiguado y placa de carbono. En nuestro perfil.",
+   "scene": "plate",
+   "hi": [
+    "FORGE",
+    "arco",
+    "talón",
+    "carbono",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Guárdalo y mándaselo a tu equipo. ¿Tú recibes con los brazos o con las piernas?",
+   "scene": "end",
+   "cta": true,
+   "noracket": true,
+   "hi": [
+    "Guárdalo",
+    "equipo",
+    "brazos",
+    "piernas"
+   ]
+  }
+ ],
+ "caption": "¿Por qué el balón sale disparado de tus brazos cuando recibes el saque? 🏐 El jueves, después del trabajo: llegas tarde, estiras los brazos, golpeas… y la bola acaba en la grada.\n\n👉 Llega antes con los pies\n👉 Flexiona las rodillas\n👉 Brazos quietos y juntos: empujan las piernas\n👉 Haz 10 recepciones así contra la pared\n\nGuárdalo y mándaselo a tu equipo. ¿Tú recibes con los brazos o con las piernas? 👇",
+ "hashtags": [
+  "#voley",
+  "#voleibol",
+  "#voleyamateur",
+  "#recepcion",
+  "#voleyespaña",
+  "#fetbull"
+ ],
+ "tiktok_title": "Por qué el balón sale disparado al recibir en vóley",
+ "music": {
+  "bpm": 98,
+  "key": "D"
+ }
+}
