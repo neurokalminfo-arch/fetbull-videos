@@ -1,5 +1,10 @@
 # Fábrica diaria de vídeos FetBull
 
+## ⛔ NORMA DEL USUARIO (2026-12-01): NO SUBIR VÍDEO SIN AUDIO
+Mientras la clave de ElevenLabs de la tarea dé 401, **no subas nunca un vídeo sin audio**: ni al repositorio (nada de `video_sin_audio.mp4`, `video_musica.mp4` ni similares) ni a Metricool.
+- Si toca el apaño del conector ElevenLabs + sandbox de Higgsfield (ver `episodes/2026-12-01-basket-pm/NOTA.md`), sube al repo solo el código (escenas de `engine/story.html`), `script.json`, `timing.json` y `NOTA.md`. El render completo con voz se hace dentro del sandbox de Higgsfield (clona allí el repo y ejecuta `render.js` + `audio.py`), o el vídeo pasa al sandbox con `media_upload` de Higgsfield, nunca a través de GitHub.
+- Antes de programar, comprueba con ffprobe que el `final.mp4` tiene pista de audio con la voz. Si no la tiene, no lo programes y avisa con PushNotification.
+
 ## ⚠️ ESTILO ACTUAL: "historia ilustrada" (semana de prueba desde el 2026-11-18)
 Desde el 2026-11-18 TODOS los vídeos usan la plantilla `engine/story.html` (`"template": "story.html"` en script.json). El formato antiguo de texto sobre negro (template.html) está retirado: retenía muy mal (52–76 % se iba en 3 s). Referencia aprobada: `episodes/2026-11-18-padel-pm` ("Tu pie es un muelle"). De momento hay **1 vídeo al día, a las 19:00**.
 
