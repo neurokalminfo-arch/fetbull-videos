@@ -1292,7 +1292,104 @@ const SCENES = {
     if (ad > 0) { const n = Math.min(10, 1 + Math.floor((u - kd) / 1.3)); bigText([`*${n}/10`], 250, 640, 140, ad); }
     vignette(.5);
   },
+  // --- 2026-12-01 (baloncesto): gancho oscuro + lima; tiro que se queda corto y rebota en el aro delantero
+  shortshot(u, S) {
+    const kc = S.at('corto'), kb = S.at('brazo');
+    gymBg('#020403', '#0b1406', 'rgba(200,240,49,.16)', 'rgba(200,240,49,.8)');
+    shotLoop(u, 1.9, { short: true, legs: 0, x: 300, rim: 'rgba(200,240,49,.9)' });
+    const ac = clamp((u - kc) / .3), ab = clamp((u - kb) / .3);
+    if (ab > 0) { bigText(['¿EL', '*BRAZO?'], 650, 1000, 150, ab); label('NO SIEMPRE', 470, 1520, { a: ab, size: 44, s: .85 + .15 * eout(ab) }); }
+    else if (ac > 0) label('SE QUEDA CORTO', 470, 1520, { a: ac, size: 44, bg: '#ff3a2a', fg: '#fff', s: .85 + .15 * eout(ac) });
+    vignette(.65);
+  },
+  // --- 2026-12-01 (baloncesto): atardecer cálido; último cuarto, piernas rígidas, tira solo con los brazos y el balón da en el aro
+  deadlegs(u, S) {
+    const kq = S.at('cuarto'), kt = S.at('trabajo'), kc = S.at('cansadas'), kbr = S.at('brazos'), ka = S.at('aro');
+    gymBg('#1c0803', '#8a3a0c', 'rgba(255,190,90,.40)', 'rgba(255,190,120,.9)', true);
+    // marcador del último cuarto
+    const am = clamp((u - kq + .2) / .4) * clamp(1 - (u - kc) / .3);
+    if (am > 0) { ctx.save(); ctx.globalAlpha = am; ctx.fillStyle = 'rgba(10,4,2,.75)'; rrect(500, 880, 380, 150, 16); ctx.fill(); ctx.strokeStyle = '#ffb36b'; ctx.lineWidth = 4; ctx.stroke(); ctx.font = '84px Anton'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe2c0'; ctx.shadowColor = '#ff9a40'; ctx.shadowBlur = 24; ctx.fillText('4.º', 590, 990); ctx.fillStyle = '#ff5a30'; ctx.fillText(u - kt > 0 ? '21:40' : '0:58', 770, 990); ctx.restore(); }
+    // batería de piernas
+    const ab = clamp((u - kc) / .3) * clamp(1 - (u - kbr) / .3);
+    if (ab > 0) { ctx.save(); ctx.globalAlpha = ab; ctx.translate(690, 920); ctx.strokeStyle = '#ffe2c0'; ctx.lineWidth = 6; rrect(-90, 0, 170, 70, 12); ctx.stroke(); ctx.fillStyle = '#ffe2c0'; ctx.fillRect(84, 22, 14, 26); const lv = .18 + .12 * Math.sin(u * 6); ctx.fillStyle = '#ff3a2a'; ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = 20; ctx.fillRect(-80, 10, 150 * lv, 50); ctx.restore(); }
+    const F = shotLoop(u, 2.0, { short: true, legs: 0, x: 300, rim: 'rgba(255,170,90,.9)', rimCol: 'rgba(255,170,90,.5)', tired: true });
+    // piernas rígidas marcadas en rojo
+    const ar = clamp((u - kc) / .3);
+    if (ar > 0) for (const l of [F.lb, F.lf]) { ctx.save(); ctx.globalAlpha = ar * .8; glowLine(l.kn[0], l.kn[1], l.an[0], l.an[1], '#ff3a2a', 8, 24); ctx.restore(); }
+    let lab = null;
+    if (u > ka - .1) lab = ['¡AL ARO!', clamp((u - ka + .1) / .3), '#ff3a2a', '#fff'];
+    else if (u > kbr - .1) lab = ['SOLO BRAZOS', clamp((u - kbr + .1) / .3), '#ffb36b', '#1a0602'];
+    else if (ar > 0) lab = ['PIERNAS CANSADAS', ar, '#ffb36b', '#1a0602'];
+    else if (am > 0) lab = ['ÚLTIMO CUARTO', am, '#ffb36b', '#1a0602'];
+    if (lab) label(lab[0], 470, 1520, { a: lab[1], size: 44, bg: lab[2], fg: lab[3], s: .85 + .15 * eout(lab[1]) });
+    vignette(.5);
+  },
+  // --- 2026-12-01 (baloncesto): azul frío; tiro con piernas: baja, sube y suelta arriba; el muelle lima sale de los pies
+  legshot(u, S) {
+    const kp = S.at('pies'), kr = S.at('rodillas'), ks = S.at('sube'), ka = S.at('arriba'), kd = S.at('diez');
+    gymBg('#020814', '#0b2648', 'rgba(170,200,255,.26)', 'rgba(140,190,255,.85)');
+    const on = clamp((u - kp + .2) / .4);
+    const F = shotLoop(u, 2.0, { short: false, legs: 1, x: 300, rim: 'rgba(140,190,255,.9)', rimCol: 'rgba(140,190,255,.5)' });
+    // energía que sube desde los pies
+    if (on > 0) { const sq = F.dip; ctx.save(); ctx.globalAlpha = on; spring(F.lf.an[0] - 10, 1440, F.lf.an[0] - 10, 1362 - 4, 4, 30 + 20 * sq, LIME, 7, 26); ctx.restore();
+      const g = F.push; if (g > 0) { ctx.save(); ctx.globalAlpha = on * g; for (const dx of [-150, 150]) { glowLine(F.hip[0] + dx, 1300, F.hip[0] + dx, 1300 - 260 * g, 'rgba(200,240,49,.8)', 8, 30); ctx.fillStyle = LIME; ctx.beginPath(); ctx.moveTo(F.hip[0] + dx - 22, 1300 - 250 * g); ctx.lineTo(F.hip[0] + dx + 22, 1300 - 250 * g); ctx.lineTo(F.hip[0] + dx, 1300 - 290 * g); ctx.fill(); } ctx.restore(); } }
+    // contador de 10 tiros libres
+    const at = clamp((u - kd) / .3);
+    if (at > 0) { const cx = 650, cy = 960, r = 95, n = Math.min(10, 1 + Math.floor((u - kd) / .35)); ctx.save(); ctx.globalAlpha = at;
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5; ctx.fillStyle = i < n ? LIME : 'rgba(200,220,255,.25)'; if (i < n) { ctx.shadowColor = LIME; ctx.shadowBlur = 18; } else ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 14, 0, 7); ctx.fill(); }
+      ctx.shadowBlur = 0; ctx.font = '90px Anton'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#F4F6F0'; ctx.fillText(String(n), cx, cy + 4); ctx.restore(); }
+    let lab = null;
+    if (at > 0) lab = ['10 TIROS LIBRES', at, LIME, INK];
+    else if (u > ka - .1) lab = ['SUELTA ARRIBA', clamp((u - ka + .1) / .3), LIME, INK];
+    else if (u > ks - .1) lab = ['SUBE', clamp((u - ks + .1) / .3), LIME, INK];
+    else if (u > kr - .1) lab = ['DOBLA LAS RODILLAS', clamp((u - kr + .1) / .3), '#9cc8ff', '#06101e'];
+    else if (on > 0) lab = ['EMPIEZA EN LOS PIES', on, LIME, INK];
+    if (lab) label(lab[0], 470, 1520, { a: lab[1], size: 44, bg: lab[2], fg: lab[3], s: .85 + .15 * eout(lab[1]) });
+    vignette(.6);
+  },
 };
+// --- 2026-12-01: pabellón con canasta a la derecha y tirador (tiro corto con brazos / tiro con piernas)
+const HOOP = { x: 740, y: 640 };
+function gymBg(c1, c2, glow, line, windows) {
+  ctx.fillStyle = vgrad(c1, c2); ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = rgrad(HOOP.x, HOOP.y - 100, 720, glow, 'rgba(0,0,0,0)'); ctx.fillRect(0, 0, W, H);
+  if (windows) for (let i = 0; i < 3; i++) { ctx.fillStyle = 'rgba(255,200,120,.08)'; ctx.fillRect(60 + i * 200, 1000, 150, 300); ctx.strokeStyle = 'rgba(255,210,150,.18)'; ctx.lineWidth = 4; ctx.strokeRect(60 + i * 200, 1000, 150, 300); }
+  // tablero, aro y red
+  const bx = HOOP.x + 70; ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.strokeStyle = 'rgba(255,245,230,.85)'; ctx.lineWidth = 6; rrect(bx - 14, HOOP.y - 230, 28, 280, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,245,230,.5)'; ctx.fillRect(bx + 14, HOOP.y - 120, 160, 16);
+  glowLine(HOOP.x - 70, HOOP.y, bx - 14, HOOP.y, '#ff7a1a', 9, 30);
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; for (let i = 0; i < 6; i++) { const x = HOOP.x - 66 + i * 26; ctx.beginPath(); ctx.moveTo(x, HOOP.y + 4); ctx.lineTo(HOOP.x - 40 + i * 16, HOOP.y + 100); ctx.stroke(); }
+  const gy = 1362; ctx.fillStyle = vgrad(c2, '#020202', gy, H); ctx.fillRect(0, gy, W, H - gy);
+  ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 3; for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.moveTo(i * 90 - 300, H); ctx.lineTo(i * 90 + 100, gy); ctx.stroke(); }
+  glowLine(0, gy, W, gy, line, 5, 20);
+}
+function bball(x, y, r, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = '#ff7a1a'; ctx.shadowColor = '#ff9a40'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#2a1004'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke(); ctx.beginPath(); ctx.arc(-r * 1.1, 0, r * .8, -.9, .9); ctx.stroke(); ctx.beginPath(); ctx.arc(r * 1.1, 0, r * .8, Math.PI - .9, Math.PI + .9); ctx.stroke(); ctx.restore(); }
+// o.legs: 0 = piernas rígidas (tiro de brazos), 1 = baja y sube (tiro con piernas); o.short: el balón se queda corto
+function shotLoop(u, cyc, o) {
+  const gy = 1362, ph = (u % cyc) / cyc;
+  const dip = o.legs ? Math.sin(Math.PI * clamp(ph / .3)) * (ph < .3 ? 1 : 0) : 0;
+  const push = o.legs ? Math.sin(Math.PI * clamp((ph - .22) / .3)) : 0;
+  const rel = o.legs ? .42 : .3; // momento de soltar
+  const arm = ph < rel ? ease(clamp((ph - .05) / (rel - .05))) : 1;
+  const base = o.tired ? { tor: R(10), hb: R(-4), kb: R(4), fb: 0, hf: R(4), kf: R(4), ff: 0, sb: R(30), eb: R(70), sf: R(40), ef: R(70) } : { ...POSE.stand, sb: R(30), eb: R(70), sf: R(40), ef: R(70) };
+  const set = { sb: R(140), eb: R(60), sf: R(150), ef: R(55) }, fin = { sb: R(150), eb: R(20), sf: R(160), ef: R(10) };
+  let p = mix(base, { ...base, ...set }, clamp(arm * 1.6));
+  p = mix(p, { ...p, ...fin }, clamp((arm - .6) / .4));
+  if (o.legs) { p = mix(p, { ...p, hb: R(14), kb: R(62), fb: R(4), hf: R(30), kf: R(66), ff: R(2), tor: R(14) }, dip); p.fb += R(30) * push; p.ff += R(30) * push; }
+  p.x = o.x; p.s = 1.15; p.y = gy - 316 * 1.15 - 14 + dip * 70 * 1.15 - push * 40;
+  const F = figure(p, { rim: o.rim, rimCol: o.rimCol });
+  F.dip = dip; F.push = push;
+  // balón: en las manos hasta soltar, luego parábola al aro
+  const hand = [(F.ab.ha[0] + F.af.ha[0]) / 2 + 10, Math.min(F.ab.ha[1], F.af.ha[1]) - 34];
+  if (ph < rel) bball(hand[0], hand[1], 44);
+  else {
+    const q = (ph - rel) / (o.short ? .4 : .38); const tx = o.short ? HOOP.x - 78 : HOOP.x, ty = HOOP.y - (o.short ? 6 : 10);
+    if (q <= 1) { const h = o.short ? 170 : 230; const x = lerp(hand[0], tx, q), y = lerp(hand[1], ty, q) - 4 * h * q * (1 - q); bball(x, y, 44, q * 6); }
+    else if (o.short) { const k = clamp((q - 1) / .9); bball(tx - 160 * k, ty + 700 * k * k - 160 * Math.sin(Math.PI * k) * (1 - k), 44, -k * 5); if (k < .25) { ctx.save(); ctx.globalAlpha = 1 - k * 4; ctx.strokeStyle = '#ff3a2a'; ctx.lineWidth = 6; ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(tx, ty, 50 + 160 * k, 0, 7); ctx.stroke(); ctx.restore(); } }
+    else { const k = clamp((q - 1) / .6); bball(HOOP.x, ty + 520 * k * k + 60 * k, 44); if (k < .4) { ctx.save(); ctx.globalAlpha = 1 - k * 2.5; ctx.strokeStyle = LIME; ctx.lineWidth = 6; ctx.shadowColor = LIME; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(HOOP.x, HOOP.y + 40, 60 + 200 * k, 0, 7); ctx.stroke(); ctx.restore(); } }
+  }
+  return F;
+}
 // pista de pádel vista de lado: cristal de fondo a la izquierda, red a la derecha; col = 'rgba(r,g,b,' (sin alfa)
 function padelSide(gy, col, f1, f2) {
   ctx.fillStyle = col + '.07)'; ctx.fillRect(40, 640, 230, gy - 640);
@@ -1377,7 +1474,7 @@ function captions(t) {
 }
 
 // ---------- transiciones de cámara ----------
-const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan' };
+const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan' };
 window.render = function (t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
   let i = SS.findIndex((S, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;

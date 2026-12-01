@@ -1,0 +1,18 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: el tiro libre se queda corto al final del partido after-work porque tiras solo con los brazos; el tiro empieza en los pies: doblar las rodillas, subir y soltar arriba; 10 tiros libres así al acabar (estilo historia)",
+ "scenes": [
+  {"say": "¿Sabías que si tu tiro se queda corto, muchas veces no es culpa del brazo?", "scene": "shortshot", "hi": ["tiro", "corto", "brazo"]},
+  {"say": "Último cuarto, después del trabajo: piernas cansadas, tiras solo con los brazos… y el balón se queda en el aro.", "scene": "deadlegs", "hi": ["cuarto", "trabajo", "cansadas", "brazos", "aro"]},
+  {"say": "El tiro empieza en los pies: dobla las rodillas, sube y suelta arriba. Haz diez tiros libres así al acabar.", "scene": "legshot", "hi": ["pies", "rodillas", "sube", "arriba", "diez", "libres"]},
+  {"say": "Para ese empuje desde abajo, FORGE: placa de carbono, soporte de arco y talón amortiguado. En nuestro perfil.", "scene": "plate", "hi": ["FORGE", "carbono", "arco", "talón", "perfil"]},
+  {"say": "Guárdalo para tu próximo partido. ¿Tus tiros se quedan cortos o se van largos?", "scene": "end", "cta": true, "noracket": true, "hi": ["Guárdalo", "partido", "cortos", "largos"]}
+ ],
+ "caption": "¿Sabías que si tu tiro se queda corto, muchas veces no es culpa del brazo? 🏀 Último cuarto, después del trabajo: piernas cansadas, tiras solo con los brazos… y el balón se queda en el aro.\n\n👉 El tiro empieza en los pies\n👉 Dobla las rodillas\n👉 Sube y suelta el balón arriba\n👉 Haz 10 tiros libres así al acabar el partido\n\nGuárdalo para tu próximo partido. ¿Tus tiros se quedan cortos o se van largos? 👇",
+ "hashtags": ["#baloncesto", "#basket", "#tirolibre", "#baloncestoamateur", "#basketespaña", "#fetbull"],
+ "tiktok_title": "Por qué tu tiro se queda corto en baloncesto",
+ "music": {"bpm": 104, "key": "F"}
+}
