@@ -1,0 +1,18 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: la bola que sale de la pared de fondo te come porque te quedas de frente pegado al cristal; separarse un paso grande, girarse de lado y dejar que la bola baje; 10 salidas de pared así (estilo historia)",
+ "scenes": [
+  {"say": "¿Sabías que cuando la bola de la pared te come, casi nunca es culpa de la pala? Son tus pies.", "scene": "wallbounce", "hi": ["pared", "pala", "pies"]},
+  {"say": "Partido después del trabajo: la bola pasa, te quedas de frente, pegado al cristal… y te rebota encima.", "scene": "pinned", "hi": ["trabajo", "frente", "cristal", "encima"]},
+  {"say": "Sepárate un paso grande del cristal, gírate de lado y deja que la bola baje. Haz diez salidas de pared así.", "scene": "sideout", "hi": ["paso", "lado", "baje", "diez", "salidas"]},
+  {"say": "Para girar y apoyar firme, FORGE: soporte de arco, placa de carbono y talón amortiguado. En nuestro perfil.", "scene": "plate", "hi": ["FORGE", "arco", "carbono", "talón", "perfil"]},
+  {"say": "Guárdalo y mándaselo a tu compañero. ¿Esperas la bola de la pared de cara o de lado?", "scene": "end", "cta": true, "hi": ["Guárdalo", "compañero", "cara", "lado"]}
+ ],
+ "caption": "¿Sabías que cuando la bola de la pared te come, casi nunca es culpa de la pala? 🎾 Partido después del trabajo: la bola pasa, te quedas de frente pegado al cristal… y te rebota encima.\n\n👉 Sepárate un paso grande del cristal\n👉 Gírate de lado\n👉 Deja que la bola baje antes de golpear\n👉 Practica 10 salidas de pared así\n\nGuárdalo y mándaselo a tu compañero. ¿Tú esperas la bola de la pared de cara o de lado? 👇",
+ "hashtags": ["#padel", "#padelamateur", "#paredpadel", "#padelespaña", "#consejospadel", "#fetbull"],
+ "tiktok_title": "Por qué la bola de la pared te come en pádel",
+ "music": {"bpm": 98, "key": "D"}
+}
