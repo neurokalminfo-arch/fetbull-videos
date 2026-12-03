@@ -1,0 +1,18 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "tenis",
+ "level": "principiante",
+ "topic": "Tenis: después de golpear te quedas quieto mirando tu bola en la esquina y te la cruzan al otro lado; golpear y volver al centro con pasos laterales, saltito cuando golpea el rival; 10 veces en el peloteo (estilo historia)",
+ "scenes": [
+  {"say": "¿Sabías que en tenis muchos puntos se pierden después de golpear? Te quedas mirando tu bola.", "scene": "admire", "hi": ["puntos", "después", "mirando"]},
+  {"say": "Partido después del trabajo: buena derecha, te quedas quieto en la esquina… y te la cruzan al otro lado.", "scene": "crossed", "hi": ["trabajo", "quieto", "esquina", "cruzan"]},
+  {"say": "Golpea y vuelve al centro con pasos laterales. Cuando el rival golpee, saltito y listo. Haz diez así en el peloteo.", "scene": "recover", "hi": ["centro", "laterales", "saltito", "diez"]},
+  {"say": "Para frenar y volver firme, FORGE: soporte de arco, placa de carbono y talón amortiguado. En nuestro perfil.", "scene": "plate", "hi": ["FORGE", "arco", "carbono", "talón", "perfil"]},
+  {"say": "Guárdalo para tu próximo partido. ¿Tú vuelves al centro o te quedas mirando?", "scene": "end", "cta": true, "hi": ["Guárdalo", "partido", "centro", "mirando"]}
+ ],
+ "caption": "¿Sabías que en tenis muchos puntos se pierden justo después de golpear? 🎾 Partido después del trabajo: buena derecha, te quedas quieto en la esquina mirando tu bola… y te la cruzan al otro lado.\n\n👉 Golpea y vuelve hacia el centro\n👉 Con pasos laterales, sin quedarte clavado\n👉 Cuando el rival golpee: saltito y listo\n👉 Practícalo 10 veces en el peloteo\n\nGuárdalo para tu próximo partido. ¿Tú vuelves al centro o te quedas mirando tu golpe? 👇",
+ "hashtags": ["#tenis", "#tenisamateur", "#tenisespaña", "#consejostenis", "#juegodepies", "#fetbull"],
+ "tiktok_title": "El error de tenis que llega después de golpear",
+ "music": {"bpm": 104, "key": "F"}
+}

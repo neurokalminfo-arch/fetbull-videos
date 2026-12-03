@@ -1446,6 +1446,116 @@ const SCENES = {
     if (lab) label(lab[0], 470, 1520, { a: lab[1], size: 44, bg: lab[2], fg: lab[3], s: .85 + .15 * eout(lab[1]) });
     vignette(.6);
   },
+  // --- 2026-12-03 (tenis): oscuro + lima; golpea y se queda congelado mirando cómo se aleja su bola
+  admire(u, S) {
+    clayCourt(u, 'night');
+    const s = 1.1, gy = 1330, kg = S.at('golpear'), km = S.at('mirando'), kd = S.at('después');
+    const back = { ...POSE.ready, sf: R(-40), ef: R(30), racketA: R(-135) };
+    const hit = { ...POSE.ready, tor: R(6), sf: R(80), ef: R(10), racketA: R(90) };
+    const fol = { ...POSE.ready, tor: R(-4), kb: R(22), kf: R(26), sf: R(200), ef: R(20), racketA: R(-120) };
+    const th = kg - .15;
+    let p;
+    if (u < th - .35) p = mix(POSE.ready, back, clamp(u / Math.max(.4, th - .35)));
+    else if (u < th) p = mix(back, hit, ease((u - th + .35) / .35));
+    else p = mix(hit, fol, eout((u - th) / .3));
+    const sway = u > th + .3 ? Math.sin(u * 1.6) * 3 : 0;
+    p.x = 380 + sway; p.s = s; p.y = gy - 316 * s - 14; p.racket = true; const F = figure(p);
+    // bola: llega desde la derecha, se golpea y se aleja hacia el fondo, cada vez más pequeña
+    const cx = 640, cy = F.hip[1] - 70;
+    let bx, by, br;
+    if (u < th) { const q = clamp(u / th); bx = lerp(1000, cx, q); by = lerp(820, cy, q) - Math.sin(Math.PI * q) * 160; br = 28; }
+    else { const q = eout(clamp((u - th) / 1.6)); bx = lerp(cx, 820, q); by = lerp(cy, 760, q) - Math.sin(Math.PI * q) * 140; br = lerp(28, 8, q); }
+    if (u >= th) for (let i = 1; i < 7; i++) { const q = eout(clamp((u - th - i * .05) / 1.6)); if (u - th - i * .05 < 0) continue; ctx.save(); ctx.globalAlpha = .1 * (7 - i) / 6; ctx.fillStyle = LIME; ctx.beginPath(); ctx.arc(lerp(cx, 820, q), lerp(cy, 760, q) - Math.sin(Math.PI * q) * 140, lerp(28, 8, q), 0, 7); ctx.fill(); ctx.restore(); }
+    ctx.save(); ctx.fillStyle = '#e8ff7a'; ctx.shadowColor = LIME; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill(); ctx.restore();
+    // destello del golpe
+    if (u > th && u < th + .4) { const f = (u - th) / .4; ctx.save(); ctx.globalAlpha = 1 - f; ctx.strokeStyle = LIME; ctx.lineWidth = 6; ctx.shadowColor = LIME; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(cx, cy, 40 + 120 * f, 0, 7); ctx.stroke(); ctx.restore(); }
+    // "¿DESPUÉS?" mientras lo dice; luego la mirada fija hacia la bola
+    const ad = clamp((u - kd + .1) / .3) * (1 - clamp((u - km + .1) / .3));
+    if (ad > 0) bigText(['DESPUÉS DE', '*GOLPEAR'], 540, 600, 110, ad);
+    const am = clamp((u - km + .15) / .3);
+    if (am > 0) {
+      ctx.save(); ctx.globalAlpha = am; ctx.setLineDash([16, 14]); ctx.lineDashOffset = -u * 60; glowLine(F.head[0] + 30, F.head[1], bx, by, 'rgba(200,240,49,.85)', 4, 18); ctx.restore();
+      // pies clavados en rojo
+      ctx.save(); ctx.globalAlpha = am * (.5 + .3 * Math.sin(u * 8)); ctx.fillStyle = '#ff4a3a'; ctx.shadowColor = '#ff4a3a'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.ellipse(F.hip[0], gy + 30, 200, 34, 0, 0, 7); ctx.fill(); ctx.restore();
+      label('MIRANDO TU BOLA', 470, 1520, { a: am, size: 44, s: .85 + .15 * eout(am) });
+    }
+    vignette(.6);
+  },
+  // atardecer cálido, vista desde arriba: buena derecha, se queda quieto en la esquina y le cruzan la bola al otro lado
+  crossed(u, S) {
+    ctx.fillStyle = vgrad('#2a0f08', '#7a3414', 0, H); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = rgrad(540, 420, 700, 'rgba(255,170,80,.45)', 'rgba(255,170,80,0)'); ctx.fillRect(0, 0, W, H);
+    const Y0 = 600, Y1 = 1560, P = (x, y) => { const hw = lerp(250, 390, y); return [540 + x * hw, lerp(Y0, Y1, y)]; };
+    // pista de tierra batida en perspectiva
+    const c = [P(-1.15, -.04), P(1.15, -.04), P(1.15, 1.04), P(-1.15, 1.04)];
+    ctx.fillStyle = vgrad('#9a4422', '#c8602e', Y0, Y1); ctx.beginPath(); c.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 5;
+    const line = (a, b) => { ctx.beginPath(); ctx.moveTo(...P(...a)); ctx.lineTo(...P(...b)); ctx.stroke(); };
+    line([-1, 0], [1, 0]); line([-1, 1], [1, 1]); line([-1, 0], [-1, 1]); line([1, 0], [1, 1]); line([-.78, 0], [-.78, 1]); line([.78, 0], [.78, 1]);
+    line([-.78, .24], [.78, .24]); line([-.78, .76], [.78, .76]); line([0, .24], [0, .76]);
+    // red
+    const nL = P(-1.15, .5), nR = P(1.15, .5); ctx.fillStyle = 'rgba(10,10,14,.55)'; ctx.fillRect(nL[0], nL[1] - 50, nR[0] - nL[0], 50); glowLine(nL[0], nL[1] - 50, nR[0], nR[1] - 50, '#fff', 5, 12);
+    const kd = S.at('derecha'), kq = S.at('quieto'), ke = S.at('esquina'), kc = S.at('cruzan'), kl = S.at('lado');
+    const me = P(-.72, .94), opp = P(.15, .05), hitTo = P(.05, .12), land = P(.82, .86);
+    // rival al fondo (pequeño, borde rojo)
+    const op = { ...POSE.ready, sf: R(60 + 40 * Math.sin(u * 3)), ef: R(30) }; op.x = opp[0] + 20 * Math.sin(u * 1.3); op.s = .34; op.y = opp[1] - 316 * .34; op.racket = true; figure(op, { rim: '#ff6a4a', rimCol: 'rgba(255,106,74,.6)' });
+    // nosotros en la esquina
+    const qu = u > kd + .3; const mp = qu ? { ...POSE.ready, tor: R(-4), sf: R(200), ef: R(20), racketA: R(-120) } : { ...POSE.ready, sf: R(40 + 30 * Math.sin(u * 3)), ef: R(30) };
+    mp.x = me[0] + (qu ? 0 : 10 * Math.sin(u * 2)); mp.s = .58; mp.y = me[1] - 316 * .58; mp.racket = true;
+    const aq = clamp((u - kq + .1) / .3);
+    if (aq > 0) { ctx.save(); ctx.globalAlpha = aq * (.45 + .3 * Math.sin(u * 8)); ctx.fillStyle = '#ff4a3a'; ctx.shadowColor = '#ff4a3a'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.ellipse(me[0], me[1] + 6, 110, 26, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    figure(mp);
+    // bola: peloteo, nuestra derecha al fondo, y su cruzada al otro lado
+    const ball = (x, y, r) => { ctx.save(); ctx.fillStyle = '#e8ff7a'; ctx.shadowColor = LIME; ctx.shadowBlur = 36; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
+    const arcB = (a, b, q, h) => [lerp(a[0], b[0], q), lerp(a[1], b[1], q) - Math.sin(Math.PI * q) * h];
+    const meHand = [me[0] + 70, me[1] - 140], oppHand = [opp[0] + 20, opp[1] - 60];
+    const tIn = kd - .2, tCross = kc - .55;
+    if (u < tIn) { const q = clamp(u / tIn); const b = arcB(oppHand, meHand, q, 160); ball(b[0], b[1], lerp(12, 22, q)); }
+    else if (u < tCross) { const q = eout(clamp((u - tIn) / .9)); const b = arcB(meHand, oppHand, q, 180); ball(b[0], b[1], lerp(22, 12, q)); if (u > tIn && u < tIn + .9) { ctx.save(); ctx.globalAlpha = 1 - (u - tIn) / .9; label('BUENA DERECHA', 540, 465, { size: 40 }); ctx.restore(); } }
+    else {
+      const q = clamp((u - tCross) / Math.max(.4, kl - tCross)); const e = eout(q);
+      ctx.save(); ctx.setLineDash([18, 14]); ctx.lineDashOffset = -u * 70; ctx.globalAlpha = .9; ctx.strokeStyle = LIME; ctx.lineWidth = 5; ctx.shadowColor = LIME; ctx.shadowBlur = 20; ctx.beginPath(); for (let k = 0; k <= 24; k++) { const b = arcB(oppHand, land, e * k / 24, 120); k ? ctx.lineTo(...b) : ctx.moveTo(...b); } ctx.stroke(); ctx.restore();
+      const b = arcB(oppHand, land, e, 120); ball(b[0], b[1], lerp(12, 24, e));
+      if (q >= 1) { const f = clamp((u - kl) / .5); ctx.save(); ctx.globalAlpha = 1 - f * .6; ctx.strokeStyle = LIME; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(land[0], land[1] + 10, 30 + 60 * f, 10 + 20 * f, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    }
+    // el hueco: la distancia que no puedes cubrir
+    const ah = clamp((u - kc + .1) / .4);
+    if (ah > 0) { ctx.save(); ctx.globalAlpha = ah; ctx.setLineDash([22, 16]); glowLine(me[0] + 60, me[1] - 10, lerp(me[0] + 60, land[0] - 40, eout(ah)), lerp(me[1] - 10, land[1] + 10, eout(ah)), '#ff4a3a', 6, 24); ctx.restore(); label('HUECO', (me[0] + land[0]) / 2, (me[1] + land[1]) / 2 + 70, { a: ah, size: 40, bg: '#ff4a3a', fg: '#fff' }); }
+    const al = clamp((u - ke + .1) / .3) * (1 - ah);
+    if (al > 0) label('QUIETO EN LA ESQUINA', 620, 1270, { a: al, size: 38, bg: '#ff4a3a', fg: '#fff', s: .85 + .15 * eout(al) });
+    vignette(.5);
+  },
+  // azul frío, de frente: vuelve al centro con pasos laterales, saltito cuando golpea el rival y contador de 10
+  recover(u, S) {
+    clayCourt(u, 'cold');
+    const gy = 1400, s = .9, kv = S.at('vuelve'), kc = S.at('centro'), kla = S.at('laterales'), kr = S.at('rival'), ks = S.at('saltito'), kd = S.at('diez');
+    const X0 = 230, X1 = 540, t0 = kv - .1, t1 = Math.max(t0 + 1, kr - .2);
+    const q = clamp((u - t0) / (t1 - t0)), x = lerp(X0, X1, ease(q)), moving = q > 0 && q < 1;
+    // marca del centro
+    const ac = clamp((u - kc + .2) / .3);
+    ctx.save(); ctx.globalAlpha = .35 + .65 * ac; glowLine(X1, gy + 50, X1, gy + 95, LIME, 10, 30); glowLine(X1 - 70, gy + 95, X1 + 70, gy + 95, LIME, 6, 24); ctx.restore();
+    if (ac > 0) { label('CENTRO', 790, 1200, { a: ac, size: 36 }); ctx.save(); ctx.globalAlpha = ac * .8; ctx.setLineDash([12, 10]); glowLine(760, 1235, X1 + 40, gy + 80, LIME, 4, 14); ctx.restore(); }
+    // huellas por pares (los pies no se cruzan)
+    const nSteps = Math.floor(q * 5);
+    for (let i = 0; i <= nSteps && q > 0; i++) { const xx = lerp(X0, X1, ease(i / 5)); ctx.save(); ctx.globalAlpha = .5; ctx.fillStyle = LIME; ctx.shadowColor = LIME; ctx.shadowBlur = 16; for (const d of [-60, 60]) { ctx.beginPath(); ctx.ellipse(xx + d, gy + 20, 24, 10, 0, 0, 7); ctx.fill(); } ctx.restore(); }
+    // salto pequeño cuando golpea el rival
+    const sj = clamp((u - ks + .25) / .5), hop = sj > 0 && sj < 1 ? Math.sin(Math.PI * sj) * 60 : 0;
+    const lift = (moving ? Math.abs(Math.sin(q * Math.PI * 5)) * 22 : 0) + hop;
+    const sq = .45 - (hop > 0 ? .2 * Math.sin(Math.PI * sj) : 0) + .05 * Math.sin(u * 4);
+    frontLegs(x, gy, s, { squat: sq, lift, wobble: moving ? Math.sin(q * Math.PI * 10) * 8 : 0 });
+    if (moving) { ctx.save(); ctx.globalAlpha = .7; for (let k = 0; k < 3; k++) glowLine(x - 330 - k * 50, gy - 300, x - 300 - k * 50, gy - 300, 'rgba(160,210,255,.8)', 6, 16); ctx.restore(); }
+    // destello del rival al golpear (al fondo)
+    const ar = clamp((u - kr + .1) / .3) * (1 - clamp((u - ks - .6) / .4));
+    if (ar > 0) { ctx.save(); ctx.globalAlpha = ar; ctx.strokeStyle = '#ff8a6a'; ctx.lineWidth = 5; ctx.shadowColor = '#ff8a6a'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(820, 960, 30 + 30 * Math.sin(u * 10), 0, 7); ctx.stroke(); ctx.restore(); ctx.save(); ctx.globalAlpha = ar; ctx.fillStyle = '#e8ff7a'; ctx.beginPath(); ctx.arc(820, 960, 12, 0, 7); ctx.fill(); ctx.restore(); }
+    // etiquetas abajo
+    let lab = null; const ad = clamp((u - kd + .2) / .3);
+    if (ad > 0) { const n = Math.min(10, 1 + Math.floor((u - kd + .2) / .14)); bigText(['*' + n + ' / 10'], 540, 640, 150, ad); lab = ['EN EL PELOTEO', ad]; }
+    else if (u > ks - .2) lab = ['SALTITO Y LISTO', clamp((u - ks + .2) / .3)];
+    else if (u > kr - .2) lab = ['EL RIVAL GOLPEA…', clamp((u - kr + .2) / .3)];
+    else if (u > kla - .3) lab = ['PASOS LATERALES', clamp((u - kla + .3) / .3)];
+    if (lab) label(lab[0], 470, 1530, { a: lab[1], size: 44, s: .85 + .15 * eout(lab[1]) });
+    vignette(.55);
+  },
 };
 // --- 2026-12-01: pabellón con canasta a la derecha y tirador (tiro corto con brazos / tiro con piernas)
 const HOOP = { x: 740, y: 640 };
@@ -1573,7 +1683,7 @@ function captions(t) {
 }
 
 // ---------- transiciones de cámara ----------
-const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan', wallbounce: 'zoom', pinned: 'down', sideout: 'pan' };
+const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan', wallbounce: 'zoom', pinned: 'down', sideout: 'pan', admire: 'zoom', crossed: 'down', recover: 'pan' };
 window.render = function (t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
   let i = SS.findIndex((S, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;
