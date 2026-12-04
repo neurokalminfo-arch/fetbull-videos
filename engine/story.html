@@ -1556,6 +1556,110 @@ const SCENES = {
     if (lab) label(lab[0], 470, 1530, { a: lab[1], size: 44, s: .85 + .15 * eout(lab[1]) });
     vignette(.55);
   },
+  // --- 2026-12-04 (baloncesto): azul frío de oficina de noche; sentado 8 horas, los tobillos se quedan dormidos
+  deskfeet(u, S) {
+    ctx.fillStyle = vgrad('#020814', '#0a1f3e'); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = rgrad(700, 860, 620, 'rgba(110,190,255,.35)', 'rgba(110,190,255,0)'); ctx.fillRect(0, 0, W, H);
+    // ventanas con la ciudad de noche
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = 'rgba(80,140,255,.07)'; ctx.fillRect(60 + i * 150, 520, 120, 380); for (let k = 0; k < 9; k++) { ctx.fillStyle = `rgba(255,220,140,${.25 * rnd(i * 20 + k)})`; ctx.fillRect(75 + i * 150 + rnd(k + i) * 80, 560 + k * 38, 14, 10); } }
+    const gy = 1420, s = 1.05, kh = S.at('ocho'), kt = S.at('tobillos'), kd = S.at('dormidos');
+    // mesa a la derecha, portátil mirando al jugador
+    ctx.fillStyle = '#06101e'; ctx.fillRect(520, 1000, 400, 30); ctx.fillRect(880, 1030, 26, gy - 1030);
+    ctx.save(); ctx.fillStyle = '#0b1a30'; ctx.fillRect(640, 990, 220, 14); ctx.beginPath(); ctx.moveTo(840, 992); ctx.lineTo(880, 820); ctx.lineTo(860, 816); ctx.lineTo(818, 992); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(140,210,255,.8)'; ctx.shadowColor = '#8cd2ff'; ctx.shadowBlur = 60; ctx.beginPath(); ctx.moveTo(822, 985); ctx.lineTo(860, 826); ctx.lineTo(852, 824); ctx.lineTo(814, 985); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = rgrad(800, 900, 380, 'rgba(110,190,255,.25)', 'rgba(110,190,255,0)'); ctx.fillRect(0, 0, W, H);
+    const hipY = gy - 158 * s - 44 * s, hx = 330;
+    ctx.fillStyle = '#06101e'; ctx.fillRect(hx - 110, hipY + 30, 170, 26); ctx.fillRect(hx - 30, hipY + 56, 20, gy - hipY - 56); ctx.fillRect(hx - 140, hipY - 260, 26, 300);
+    ctx.fillStyle = vgrad('#081528', '#010306', gy, H); ctx.fillRect(0, gy, W, H - gy); glowLine(0, gy, W, gy, 'rgba(140,190,255,.6)', 4, 16);
+    // figura sentada, solo se mueven los dedos sobre el teclado
+    const typing = Math.sin(u * 18) * R(4);
+    const p = { tor: R(8), hb: R(86), kb: R(88), fb: R(2), hf: R(92), kf: R(90), ff: R(-2), sb: R(70) + typing, eb: R(22), sf: R(76) - typing, ef: R(16), x: hx, y: hipY, s };
+    const F = figure(p, { rim: 'rgba(140,190,255,.9)', rimCol: 'rgba(140,190,255,.45)' });
+    // contador de horas
+    const ah = clamp((u + .2) / .4), hrs = Math.min(8, Math.floor(clamp((u + .1) / Math.max(.6, kh + .1)) * 8));
+    bigText(['*' + hrs + ' HORAS', 'SENTADO'], 540, 640, 130, ah * (1 - clamp((u - kt) / .3) * .7));
+    // tobillos señalados y "dormidos"
+    const at = clamp((u - kt + .1) / .3);
+    if (at > 0) for (const l of [F.lb, F.lf]) { ctx.save(); ctx.globalAlpha = at * (.6 + .3 * Math.sin(u * 6)); ctx.strokeStyle = '#8cbcff'; ctx.lineWidth = 6; ctx.shadowColor = '#8cbcff'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(l.an[0], l.an[1], 48 + 6 * Math.sin(u * 5), 0, 7); ctx.stroke(); ctx.restore(); }
+    const az = clamp((u - kd + .1) / .3);
+    if (az > 0) { ctx.save(); ctx.font = '72px Anton'; ctx.fillStyle = '#cfe2ff'; for (let i = 0; i < 3; i++) { const t = (u * .7 + i * .33) % 1; ctx.globalAlpha = az * (1 - t); ctx.fillText('z', F.lf.an[0] + 40 + t * 140 + i * 12, F.lf.an[1] - 60 - t * 240); } ctx.restore(); label('TOBILLOS DORMIDOS', 470, 1530, { a: az, size: 44, bg: '#8cbcff', fg: '#06101e', s: .85 + .15 * eout(az) }); }
+    vignette(.55);
+  },
+  // pabellón cálido: salta al primer rebote y cae con las piernas y el tobillo rígidos (impacto rojo)
+  stiffland(u, S) {
+    gymBg('#1a0904', '#6a2a0a', 'rgba(255,160,70,.45)', 'rgba(255,170,90,.8)', true);
+    const gy = 1362, s = 1.1, kr = S.at('rebote'), kg = S.at('rígido'), kt = S.at('tabla');
+    const tUp = kr - .45, tPeak = kr + .1, tLand = Math.max(kr + .75, S.at('caes') + .15);
+    let lift = 0, p;
+    const air = { tor: R(4), hb: R(-6), kb: R(20), fb: R(30), hf: R(10), kf: R(24), ff: R(30), sb: R(165), eb: R(10), sf: R(170), ef: R(8) };
+    const stiffArms = { ...POSE.stiff, tor: R(-2), sb: R(150), eb: R(20), sf: R(160), ef: R(14) };
+    let x;
+    if (u < tUp - .3) { const q = clamp(u / Math.max(.5, tUp - .3)); p = walk(u * 8); x = lerp(260, 500, ease(q)); }
+    else if (u < tUp) { p = mix(POSE.ready, { ...POSE.ready, kb: R(60), kf: R(64), tor: R(22) }, (u - tUp + .3) / .3); x = 500; }
+    else if (u < tLand) { const q = (u - tUp) / (tLand - tUp); lift = Math.sin(Math.PI * q) * 210; p = mix(air, stiffArms, clamp((q - .5) * 2)); x = 500 + 40 * q; }
+    else { p = { ...stiffArms }; x = 540; }
+    const land = u >= tLand, sh = land ? Math.max(0, 1 - (u - tLand) / .35) : 0;
+    ctx.save(); ctx.translate(Math.sin(u * 90) * 18 * sh, Math.cos(u * 70) * 12 * sh);
+    p.x = x; p.s = s; p.y = gy - 316 * s - 14 - lift;
+    const F = figure(p, { rim: 'rgba(255,170,90,.9)', rimCol: 'rgba(255,170,90,.5)' });
+    // balón: cae del aro y lo atrapa en el aire
+    const hand = [(F.ab.ha[0] + F.af.ha[0]) / 2, Math.min(F.ab.ha[1], F.af.ha[1]) - 40];
+    if (u < tPeak) { const q = clamp((u - tUp + .5) / (tPeak - tUp + .5)); bball(lerp(HOOP.x + 10, hand[0], q), lerp(HOOP.y - 40, hand[1], q) - Math.sin(Math.PI * q) * 120, 44, u * 6); }
+    else bball(hand[0], hand[1], 44, 0);
+    // impacto rojo en los tobillos
+    if (land) {
+      const f = clamp((u - tLand) / .5);
+      for (const l of [F.lb, F.lf]) { ctx.save(); ctx.globalAlpha = (1 - f) * .9; ctx.strokeStyle = '#ff3a2a'; ctx.lineWidth = 8; ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(l.an[0], l.an[1] + 20, 40 + 140 * f, 0, 7); ctx.stroke(); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha = .45 + .25 * Math.sin(u * 8); ctx.fillStyle = '#ff4a3a'; ctx.shadowColor = '#ff4a3a'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.ellipse(F.hip[0], gy + 26, 190, 30, 0, 0, 7); ctx.fill(); ctx.restore();
+      // pierna como una tabla: línea recta lima de la cadera al tobillo
+      const ab = clamp((u - kt + .1) / .3);
+      if (ab > 0) { ctx.save(); ctx.globalAlpha = ab; glowLine(F.lf.kn[0] + 70, F.hip[1] - 10, F.lf.an[0] + 70, F.lf.an[1] + 10, '#ff4a3a', 10, 26); ctx.restore(); }
+    }
+    ctx.restore();
+    if (u < tUp && u > .2) label('PRIMER REBOTE', 470, 520 + 0 * u, { a: clamp((u - .2) / .3) * (1 - clamp((u - tUp + .1) / .3)), size: 40 });
+    const ag = clamp((u - kg + .1) / .3), at = clamp((u - kt + .1) / .3);
+    if (at > 0) bigText(['COMO UNA', '*TABLA'], 540, 640, 120, at);
+    if (ag > 0) label('TOBILLO RÍGIDO', 470, 1530, { a: ag, size: 44, bg: '#ff4a3a', fg: '#fff', s: .85 + .15 * eout(ag) });
+    vignette(.55);
+  },
+  // oscuro + lima: 3 minutos para despertar los tobillos (círculos, saltitos, subidas de talón) con contador
+  anklewake(u, S) {
+    ctx.fillStyle = vgrad('#05080b', '#13200a'); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = rgrad(540, 1050, 720, 'rgba(200,240,49,.18)', 'rgba(200,240,49,0)'); ctx.fillRect(0, 0, W, H);
+    const gy = 1400, k3 = S.at('tres'), kc = S.at('círculos'), ks = S.at('saltitos'), kt = S.at('talón'), kv = S.at('veinte'), kd2 = ks + .85;
+    glowLine(80, gy, 1000, gy, LIME, 6, 26);
+    const phase = u < kv - .15 ? 0 : u < kd2 ? 1 : 2;
+    // fase 0: círculos con el tobillo (pierna grande de lado, pie dibujando un círculo)
+    if (phase === 0) {
+      const a0 = clamp((u - kc + .6) / .4), w = u * 6;
+      const kx = 470, ky = 760, ax = 520, ay = 1200;
+      ctx.save(); ctx.globalAlpha = .35 + .65 * a0;
+      ctx.fillStyle = INK; ctx.shadowColor = LIME; ctx.shadowBlur = 40;
+      ctx.beginPath(); ctx.moveTo(kx - 90, ky); ctx.bezierCurveTo(kx - 140, ky + 200, ax - 80, ay - 200, ax - 50, ay); ctx.lineTo(ax + 50, ay); ctx.bezierCurveTo(ax + 40, ay - 200, kx + 90, ky + 150, kx + 80, ky); ctx.closePath(); ctx.fill();
+      ctx.translate(ax, ay); ctx.rotate(R(18) * Math.sin(w)); ctx.scale(1, 1 + .18 * Math.cos(w));
+      ctx.beginPath(); ctx.moveTo(-70, -30); ctx.lineTo(220, 10); ctx.quadraticCurveTo(270, 40, 220, 75); ctx.lineTo(-80, 75); ctx.quadraticCurveTo(-110, 20, -70, -30); ctx.fill();
+      ctx.restore();
+      // flecha circular lima alrededor del tobillo
+      ctx.save(); ctx.globalAlpha = a0; ctx.strokeStyle = LIME; ctx.lineWidth = 8; ctx.shadowColor = LIME; ctx.shadowBlur = 30; ctx.lineCap = 'round';
+      const st = w % (Math.PI * 2); ctx.beginPath(); ctx.ellipse(ax + 110, ay + 30, 220, 110, 0, st, st + 4.6); ctx.stroke();
+      const ex = ax + 110 + 220 * Math.cos(st + 4.6), ey = ay + 30 + 110 * Math.sin(st + 4.6); ctx.fillStyle = LIME; ctx.beginPath(); ctx.arc(ex, ey, 14, 0, 7); ctx.fill(); ctx.restore();
+    } else {
+      // fases 1 y 2: figura de cuerpo entero
+      let p, lift = 0;
+      if (phase === 1) { const ph = ((u - kv) * 2.8) % 1; const r = pogo(ph < 0 ? 0 : ph, 60); p = r.pose; lift = r.lift; }
+      else { const ph = ((u - kd2) * 1.4) % 1, up = Math.sin(Math.PI * clamp(ph)); p = { ...POSE.stand, sb: R(-4), sf: R(4), fb: R(42) * up, ff: R(42) * up }; lift = Math.sin(R(42) * up) * 72 * 1.15; }
+      p.x = 540; p.s = 1.15; p.y = gy - 316 * 1.15 - 14 - lift; figure(p);
+      if (phase === 2) { const up = Math.sin(Math.PI * clamp(((u - kd2) * 1.4) % 1)); ctx.save(); ctx.globalAlpha = up; ctx.fillStyle = rgrad(560, gy, 150, 'rgba(200,240,49,.8)', 'rgba(200,240,49,0)'); ctx.fillRect(400, gy - 150, 300, 300); ctx.restore(); }
+    }
+    // 3 MIN arriba al principio; después contador de cada ejercicio
+    const am = clamp((u - k3 + .2) / .3) * (1 - clamp((u - kc + .6) / .3));
+    if (am > 0) bigText(['*3 MINUTOS', 'ANTES DE JUGAR'], 540, 640, 120, am);
+    let cnt = null, tag = null;
+    if (phase === 0 && u > kc - .4) { cnt = Math.min(10, 1 + Math.floor((u - kc + .4) * 6)); tag = ['CÍRCULOS DE TOBILLO', clamp((u - kc + .4) / .3)]; }
+    if (phase === 1) { cnt = Math.min(20, 1 + Math.floor((u - kv + .15) * 2.8 * 2.6)); tag = ['SALTITOS CORTOS', clamp((u - kv + .15) / .25)]; }
+    if (phase === 2) { cnt = Math.min(10, 1 + Math.floor((u - kd2) * 5)); tag = ['SUBIDAS DE TALÓN', clamp((u - kd2) / .25)]; }
+    if (cnt !== null) { const tot = phase === 1 ? 20 : 10; ctx.save(); ctx.globalAlpha = tag[1]; ctx.font = '190px Anton'; ctx.textAlign = 'center'; ctx.fillStyle = LIME; ctx.shadowColor = LIME; ctx.shadowBlur = 40; ctx.fillText(String(cnt).padStart(2, '0'), 540, 640); ctx.shadowBlur = 0; ctx.font = '800 40px Inter'; ctx.fillStyle = '#fff'; ctx.fillText('DE ' + tot + '  ·  PASO ' + (phase + 1) + ' DE 3', 540, 710); ctx.restore(); label(tag[0], 470, 1530, { a: tag[1], size: 44, s: .85 + .15 * eout(tag[1]) }); }
+    vignette(.55);
+  },
 };
 // --- 2026-12-01: pabellón con canasta a la derecha y tirador (tiro corto con brazos / tiro con piernas)
 const HOOP = { x: 740, y: 640 };
@@ -1683,7 +1787,7 @@ function captions(t) {
 }
 
 // ---------- transiciones de cámara ----------
-const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan', wallbounce: 'zoom', pinned: 'down', sideout: 'pan', admire: 'zoom', crossed: 'down', recover: 'pan' };
+const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan', wallbounce: 'zoom', pinned: 'down', sideout: 'pan', admire: 'zoom', crossed: 'down', recover: 'pan', deskfeet: 'zoom', stiffland: 'down', anklewake: 'pan' };
 window.render = function (t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
   let i = SS.findIndex((S, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;

@@ -1,0 +1,18 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: tras ocho horas sentado en la oficina los tobillos llegan dormidos al partido after-work y caes del primer rebote con el tobillo rígido; antes de jugar, 3 minutos: 10 círculos con cada tobillo, 20 saltitos cortos y 10 subidas de talón (estilo historia)",
+ "scenes": [
+  {"say": "¿Sabías que después de ocho horas sentado, tus tobillos llegan al partido medio dormidos?", "scene": "deskfeet", "hi": ["ocho", "sentado", "tobillos", "dormidos"]},
+  {"say": "Sales de la oficina, saltas al primer rebote… y caes con el tobillo rígido, como una tabla.", "scene": "stiffland", "hi": ["oficina", "rebote", "rígido", "tabla"]},
+  {"say": "Antes de jugar, tres minutos: diez círculos con cada tobillo, veinte saltitos cortos y diez subidas de talón.", "scene": "anklewake", "hi": ["tres", "círculos", "saltitos", "talón"]},
+  {"say": "Para cada salto y cada caída, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "plate", "hi": ["FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Mándaselo a tu compañero de equipo. ¿Tú calientas los tobillos o sales directo a jugar?", "scene": "end", "cta": true, "noracket": true, "hi": ["compañero", "calientas", "tobillos", "directo"]}
+ ],
+ "caption": "¿Sabías que después de ocho horas sentado tus tobillos llegan al partido medio dormidos? 🏀 Sales de la oficina, saltas al primer rebote… y caes con el tobillo rígido, como una tabla.\n\nAntes de jugar, 3 minutos:\n👉 10 círculos con cada tobillo\n👉 20 saltitos cortos\n👉 10 subidas de talón\n\nMándaselo a tu compañero de equipo. ¿Tú calientas los tobillos o sales directo a jugar? 👇",
+ "hashtags": ["#baloncesto", "#basket", "#baloncestoamateur", "#calentamiento", "#tobillos", "#fetbull"],
+ "tiktok_title": "Tus tobillos llegan dormidos al partido",
+ "music": {"bpm": 98, "key": "D"}
+}
