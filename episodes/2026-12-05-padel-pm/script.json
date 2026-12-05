@@ -1,0 +1,77 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: al subir a la red en el partido after-work te pegas demasiado y te pasan con un globo por encima; quédate a dos pasos de la red, raqueta delante a la altura del pecho y peso en la punta de los pies, así llegas a la volea y al globo (estilo historia)",
+ "scenes": [
+  {
+   "say": "¿Sabías que en pádel, pegarte a la red es regalarle el globo a tu rival?",
+   "scene": "glued",
+   "hi": [
+    "pegarte",
+    "red",
+    "regalarle",
+    "globo"
+   ]
+  },
+  {
+   "say": "Partido después del trabajo: subes, te plantas con la raqueta casi en la red… y el globo te pasa por encima.",
+   "scene": "overhead",
+   "hi": [
+    "trabajo",
+    "plantas",
+    "red",
+    "encima"
+   ]
+  },
+  {
+   "say": "Quédate a dos pasos de la red, raqueta delante a la altura del pecho y peso en la punta de los pies. Llegas a la volea y al globo.",
+   "scene": "twosteps",
+   "hi": [
+    "dos",
+    "pasos",
+    "pecho",
+    "punta",
+    "volea",
+    "globo"
+   ]
+  },
+  {
+   "say": "Para cada paso atrás, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.",
+   "scene": "plate",
+   "hi": [
+    "FORGE",
+    "carbono",
+    "talón",
+    "arco",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Guárdalo para tu próximo partido. ¿Tú te pegas a la red o te quedas a dos pasos?",
+   "scene": "end",
+   "cta": true,
+   "hi": [
+    "Guárdalo",
+    "próximo",
+    "pegas",
+    "dos"
+   ]
+  }
+ ],
+ "caption": "¿Sabías que en pádel pegarte a la red es regalarle el globo a tu rival? 🎾 Partido después del trabajo: subes, te plantas con la raqueta casi en la red… y el globo te pasa por encima.\n\n👉 Quédate a dos pasos de la red\n👉 Raqueta delante, a la altura del pecho\n👉 Peso en la punta de los pies\n\nAsí llegas a la volea y al globo. Guárdalo para tu próximo partido. ¿Tú te pegas a la red o te quedas a dos pasos? 👇",
+ "hashtags": [
+  "#padel",
+  "#padelamateur",
+  "#padelespaña",
+  "#consejospadel",
+  "#volea",
+  "#fetbull"
+ ],
+ "tiktok_title": "Pegarte a la red es regalar el globo",
+ "music": {
+  "bpm": 104,
+  "key": "G"
+ }
+}
