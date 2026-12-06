@@ -1,0 +1,77 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "voley",
+ "level": "principiante",
+ "topic": "Vóley: el remate no empieza en el salto sino tres pasos antes; en el partido after-work saltas desde parado bajo la red y la bola te pasa por encima; carrera de tres pasos (uno corto para leer la bola, dos rápidos para frenar con los dos pies) y brazos atrás y arriba; 10 carreras sin balón (estilo historia)",
+ "scenes": [
+  {
+   "say": "¿Sabías que en vóley el remate no empieza en el salto, sino tres pasos antes?",
+   "scene": "underball",
+   "hi": [
+    "remate",
+    "salto",
+    "tres",
+    "pasos"
+   ]
+  },
+  {
+   "say": "Partido después del trabajo: pegado a la red, saltas desde parado… y la bola te pasa por encima.",
+   "scene": "flatjump",
+   "hi": [
+    "trabajo",
+    "pegado",
+    "parado",
+    "encima"
+   ]
+  },
+  {
+   "say": "Haz la carrera: un paso corto para leer la bola, dos rápidos para frenar con los dos pies, y brazos atrás y arriba. Diez carreras sin balón.",
+   "scene": "approach",
+   "hi": [
+    "corto",
+    "rápidos",
+    "frenar",
+    "brazos",
+    "arriba",
+    "Diez"
+   ]
+  },
+  {
+   "say": "En cada despegue, FORGE: placa de carbono que flexiona, talón amortiguado y soporte de arco. En nuestro perfil.",
+   "scene": "plate",
+   "hi": [
+    "FORGE",
+    "carbono",
+    "talón",
+    "arco",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Mándaselo a tu compañero. ¿Tú saltas desde parado o con carrera?",
+   "scene": "end",
+   "cta": true,
+   "noracket": true,
+   "hi": [
+    "Mándaselo",
+    "parado",
+    "carrera"
+   ]
+  }
+ ],
+ "caption": "¿Sabías que en vóley el remate no empieza en el salto, sino tres pasos antes? 🏐 Partido después del trabajo: pegado a la red, saltas desde parado… y la bola te pasa por encima.\n\n👉 Paso 1: corto, para leer la bola\n👉 Pasos 2 y 3: rápidos, frenas con los dos pies\n👉 Brazos atrás y arriba al saltar\n\nPrueba 10 carreras sin balón antes de jugar. Mándaselo a tu compañero. ¿Tú saltas desde parado o con carrera? 👇",
+ "hashtags": [
+  "#voley",
+  "#voleibol",
+  "#voleyamateur",
+  "#remate",
+  "#consejosvoley",
+  "#fetbull"
+ ],
+ "tiktok_title": "El remate empieza tres pasos antes",
+ "music": {
+  "bpm": 98,
+  "key": "D"
+ }
+}
