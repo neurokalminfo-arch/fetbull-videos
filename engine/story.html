@@ -1845,9 +1845,124 @@ const SCENES = {
     const ad = clamp((u - kd + .1) / .3); if (ad > 0) { const n = Math.min(10, 1 + Math.floor((u - kd) / .5)); bigText([`*${n}/10`], 300, 680, 160, ad); ctx.save(); ctx.globalAlpha = ad; ctx.font = "800 40px Inter"; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText("CARRERAS SIN BALÓN", 300, 750); ctx.restore(); }
     vignette(.55);
   },
+  // --- 2026-12-07 (baloncesto): azul frío; uno salta antes de tiempo bajo el aro y el rebote cae al que ya estaba en el sitio
+  glass(u, S) {
+    const kr = S.at('rebote'), ks = S.at('salta'), ka = S.at('antes');
+    gymBg('#020814', '#0a2250', 'rgba(120,170,255,.38)', 'rgba(150,200,255,.85)', false);
+    const gy = 1362, tRim = .95, tc = Math.max(ka + .15, 2.4);
+    // saltador: salta altísimo pero demasiado pronto, debajo del aro
+    const tj = .35, dj = .9, q = clamp((u - tj) / dj), air = u > tj && u < tj + dj ? Math.sin(Math.PI * q) : 0;
+    const jump = { tor: R(-4), hb: R(-10), kb: R(20), fb: R(30), hf: R(14), kf: R(26), ff: R(30), sb: R(170), eb: R(10), sf: R(160), ef: R(14) };
+    const late = u > tj + dj ? clamp((u - tj - dj) / .4) : 0;
+    let pj = mix(mix(POSE.ready, jump, air), { ...POSE.stand, tor: R(-10), sb: R(30), eb: R(60), sf: R(40), ef: R(60) }, late);
+    pj.x = 700; pj.s = 1.0; pj.y = footY(pj, gy) - air * 260;
+    figure(pj, { rim: 'rgba(130,170,255,.8)', rimCol: 'rgba(130,170,255,.35)', col: '#0a1222', back: '#111a2c' });
+    // el que llega antes: ya colocado, recibe el balón
+    const catchA = clamp((u - tc + .45) / .35);
+    let pc = mix({ ...POSE.ready, x: 360 }, { ...POSE.ready, sb: R(150), eb: R(20), sf: R(160), ef: R(14) }, catchA);
+    pc.x = 360 + Math.sin(u * 3) * 4; pc.s = 1.05; pc.y = footY(pc, gy);
+    const F = figure(pc);
+    const hand = [(F.ab.ha[0] + F.af.ha[0]) / 2, Math.min(F.ab.ha[1], F.af.ha[1]) - 36];
+    // balón: tiro → aro → rebote largo
+    if (u < tRim) { const k = clamp(u / tRim); bball(lerp(-40, HOOP.x - 40, k), lerp(1000, HOOP.y - 20, k) - 4 * 320 * k * (1 - k), 42, u * 6); }
+    else if (u < tc) { const k = (u - tRim) / (tc - tRim); bball(lerp(HOOP.x - 40, hand[0], k), lerp(HOOP.y - 20, hand[1], k) - 4 * 420 * k * (1 - k), 42, u * 7); }
+    else bball(hand[0], hand[1], 42, 0);
+    if (u > tRim && u < tRim + .35) { const f = (u - tRim) / .35; ctx.save(); ctx.globalAlpha = 1 - f; ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 6; ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(HOOP.x - 40, HOOP.y, 40 + 140 * f, 0, 7); ctx.stroke(); ctx.restore(); }
+    // "el sitio": marca lima en el suelo bajo el que llega antes
+    const aa = clamp((u - ka + .1) / .3);
+    if (aa > 0) { ctx.save(); ctx.globalAlpha = aa * (.7 + .3 * Math.sin(u * 7)); ctx.fillStyle = LIME; ctx.shadowColor = LIME; ctx.shadowBlur = 40; ctx.beginPath(); ctx.ellipse(380, gy + 40, 150, 26, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    const ar = clamp((u - kr) / .3); if (ar > 0) bigText(['*REBOTE'], 330, 600, 130, ar);
+    const as = clamp((u - ks + .1) / .3); if (as > 0) label('NO GANA QUIEN MÁS SALTA', 470, 1480, { a: as * (1 - .5 * aa), size: 36, bg: '#ff4a3a', fg: '#fff' });
+    if (aa > 0) label('GANA QUIEN LLEGA ANTES', 470, 1565, { a: aa, size: 40, s: .85 + .15 * eout(aa) });
+    vignette(.55);
+  },
+  // --- 2026-12-07 (baloncesto): cálido; tiran, te quedas mirando el aro y el rival se cuela delante y la atrapa
+  watcher(u, S) {
+    const kti = S.at('tiran'), km = S.at('mirando'), kc = S.at('cuela'), kat = S.at('atrapa');
+    gymBg('#1c0803', '#8a3a0c', 'rgba(255,160,60,.45)', 'rgba(255,190,120,.9)', true);
+    const gy = 1362;
+    const a0 = clamp((u - .1) / .3) * (1 - clamp((u - kti) / .3));
+    if (a0 > 0) { ctx.save(); ctx.globalAlpha = a0; ctx.font = '120px Anton'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe2c0'; ctx.shadowColor = '#ff9a40'; ctx.shadowBlur = 30; ctx.fillText('20:45', 360, 640); ctx.font = '800 30px Inter'; ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,226,192,.8)'; ctx.fillText('PARTIDO AFTER-WORK', 360, 700); ctx.restore(); }
+    // protagonista quieto mirando arriba
+    const look = clamp((u - kti) / .5);
+    const pp = mix({ ...POSE.stand, sb: R(-4), eb: R(14), sf: R(8), ef: R(16) }, { ...POSE.stand, tor: R(-10), sb: R(-2), eb: R(8), sf: R(4), ef: R(10) }, look);
+    pp.x = 420; pp.s = 1.05; pp.y = footY(pp, gy) + Math.sin(u * 2.5) * 3;
+    const P = figure(pp);
+    // rival: entra corriendo desde la izquierda y se cuela delante
+    const tr0 = kc - .7, tr1 = kc + .05, tj = kat - .35;
+    let rx = -200, rp = walk(u * 9), lift = 0;
+    if (u >= tr0) { const k = clamp((u - tr0) / (tr1 - tr0)); rx = lerp(-200, 610, ease(k)); rp = { ...walk(u * 11), tor: R(14) }; }
+    if (u >= tr1) { rp = { ...POSE.ready }; rx = 610; }
+    const jq = clamp((u - tj) / .8), jair = u > tj && u < tj + .8 ? Math.sin(Math.PI * jq) : 0;
+    if (u >= tj) { rp = mix(POSE.ready, { tor: R(-4), hb: R(-10), kb: R(20), fb: R(30), hf: R(14), kf: R(26), ff: R(30), sb: R(165), eb: R(10), sf: R(170), ef: R(8) }, u < tj + .8 ? Math.min(1, jair * 1.5) : .3); lift = jair * 200; }
+    rp.x = rx; rp.s = 1.05; rp.y = footY(rp, gy) - lift;
+    const Rv = figure(rp, { rim: 'rgba(255,80,60,.9)', rimCol: 'rgba(255,80,60,.45)', col: '#1a0605', back: '#240a08' });
+    const rh = [(Rv.ab.ha[0] + Rv.af.ha[0]) / 2, Math.min(Rv.ab.ha[1], Rv.af.ha[1]) - 36];
+    // balón: tiro, baila en el aro, cae a las manos del rival
+    const tRim = kti + .7, tDrop = tj + .4;
+    if (u < kti) {}
+    else if (u < tRim) { const k = (u - kti) / .7; bball(lerp(1100, HOOP.x, k), lerp(900, HOOP.y - 30, k) - 4 * 260 * k * (1 - k), 42, u * 6); }
+    else if (u < tDrop) { const w = (u - tRim) * 9; bball(HOOP.x + Math.cos(w) * 40, HOOP.y - 36 - Math.abs(Math.sin(w)) * 24, 42, w); }
+    else if (u < tDrop + .25) { const k = (u - tDrop) / .25; bball(lerp(HOOP.x - 40, rh[0], k), lerp(HOOP.y - 36, rh[1], k), 42, u * 6); }
+    else bball(rh[0], rh[1], 42, 0);
+    // mirada fija al aro
+    const am = clamp((u - km + .1) / .3) * (1 - clamp((u - kc + .35) / .25));
+    if (am > 0) { ctx.save(); ctx.globalAlpha = am; ctx.strokeStyle = 'rgba(255,240,220,.85)'; ctx.lineWidth = 5; ctx.setLineDash([14, 12]); ctx.lineDashOffset = -u * 60; ctx.beginPath(); ctx.moveTo(P.head[0] + 30, P.head[1] - 10); ctx.lineTo(HOOP.x - 30, HOOP.y + 10); ctx.stroke(); ctx.restore(); label('MIRANDO EL ARO', 470, 1480, { a: am, size: 38, bg: '#ffd9b0', fg: '#1a0802' }); }
+    const ac = clamp((u - kc + .1) / .3);
+    if (ac > 0) { ctx.save(); ctx.globalAlpha = ac * (1 - clamp((u - kat - .4) / .3)); glowLine(140, 1470, 560, 1470, '#ff4a3a', 8, 24); ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.moveTo(600, 1470); ctx.lineTo(560, 1448); ctx.lineTo(560, 1492); ctx.fill(); ctx.restore(); }
+    const aat = clamp((u - kat) / .3); if (aat > 0) { label('TE LA QUITA', 470, 1560, { a: aat, size: 44, bg: '#ff4a3a', fg: '#fff', s: .85 + .15 * eout(aat) }); }
+    else if (ac > 0) label('SE TE CUELA', 470, 1560, { a: ac, size: 44, bg: '#ff4a3a', fg: '#fff' });
+    vignette(.55);
+  },
+  // --- 2026-12-07 (baloncesto): oscuro + lima; bloquear el rebote: busca, gírate, espalda, cadera atrás, rodillas, brazos arriba y salta
+  boxout(u, S) {
+    const kb = S.at('busca'), kg = S.at('gírate'), ke = S.at('espalda'), kc = S.at('Cadera'), kr = S.at('rodillas'), kbr = S.at('brazos'), ks = S.at('salta');
+    gymBg('#03060a', '#0e1c10', 'rgba(200,240,49,.22)', 'rgba(200,240,49,.85)', false);
+    const gy = 1362, s = 1.0;
+    // rival a la izquierda, mirando al aro
+    const push = clamp((u - ke) / .4);
+    let rp = { ...POSE.ready, sb: R(60), eb: R(40), sf: R(70), ef: R(40) };
+    if (u > kbr) rp = mix(rp, { ...rp, sb: R(150), eb: R(30), sf: R(140), ef: R(30) }, clamp((u - kbr) / .4));
+    rp.x = 250 - 25 * eout(push) + Math.sin(u * 5) * 6 * (1 - push); rp.s = s; rp.y = footY(rp, gy);
+    figure(rp, { rim: 'rgba(255,80,60,.75)', rimCol: 'rgba(255,80,60,.35)', col: '#16090a', back: '#200c0c' });
+    // protagonista
+    const box = { tor: R(28), hb: R(30), kb: R(64), fb: R(2), hf: R(44), kf: R(70), ff: R(2), sb: R(40), eb: R(70), sf: R(50), ef: R(70) };
+    const boxKnees = { ...box, hb: R(40), kb: R(84), hf: R(54), kf: R(90) };
+    const armsUp = { sb: R(150), eb: R(25), sf: R(205), ef: R(-20) };
+    let p, x, flip = false, lift = 0;
+    if (u < kb - .1) { p = { ...POSE.stand, tor: R(-8) }; x = 640; }
+    else if (u < kg) { const k = clamp((u - kb + .1) / .6); flip = true; x = lerp(640, 470, ease(k)); p = k < 1 ? { ...walk(k * Math.PI * 2), tor: R(10) } : { ...POSE.ready }; }
+    else if (u < ke) { const k = clamp((u - kg) / .4); x = lerp(470, 420, ease(k)); p = mix(POSE.ready, box, k * .5); }
+    else { x = 420; p = mix(box, box, 1); if (u > kc) p = box; if (u > kr) p = mix(box, boxKnees, clamp((u - kr) / .35)); if (u > kbr) p = { ...p, ...mix(p, { ...p, ...armsUp }, clamp((u - kbr) / .35)) }; }
+    const L = 1.7; let jq = -1;
+    if (u > ks - .15) { jq = ((u - ks + .15) % L) / L; const a = clamp(jq / .5); const air = jq < .5 ? Math.sin(Math.PI * a) : 0; lift = air * 160; p = mix({ ...boxKnees, ...armsUp }, { tor: R(-2), hb: R(-8), kb: R(18), fb: R(30), hf: R(12), kf: R(24), ff: R(30), sb: R(165), eb: R(10), sf: R(175), ef: R(6) }, Math.min(1, air * 1.6)); x = 420 + 30 * air; }
+    p.x = x; p.s = s; p.y = footY(p, gy) - lift;
+    ctx.save(); if (flip) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
+    const F = figure(p); ctx.restore();
+    // contacto espalda con espalda
+    const ae = clamp((u - ke + .1) / .3) * (u < ks - .2 ? 1 : 0);
+    if (ae > 0) { ctx.save(); ctx.globalAlpha = ae * (.6 + .4 * Math.sin(u * 9)); ctx.fillStyle = rgrad(335, F.hip[1] - 70, 120, 'rgba(200,240,49,.9)', 'rgba(200,240,49,0)'); ctx.fillRect(200, F.hip[1] - 200, 270, 260); ctx.restore(); }
+    // balón botando en el aro; al saltar, cae a sus manos
+    const hand = [(F.ab.ha[0] + F.af.ha[0]) / 2, Math.min(F.ab.ha[1], F.af.ha[1]) - 36];
+    if (jq < 0 || jq > .95) { const w = u * 5; bball(HOOP.x - 10 + Math.cos(w) * 30, HOOP.y - 40 - Math.abs(Math.sin(w * 1.3)) * 60, 42, w); }
+    else if (jq < .25) { const k = jq / .25; bball(lerp(HOOP.x - 10, hand[0], k), lerp(HOOP.y - 60, hand[1], k) - 4 * 80 * k * (1 - k), 42, u * 6); }
+    else bball(hand[0], hand[1], 42, 0);
+    // un rótulo por idea
+    let lab = null;
+    if (u >= kb - .2 && u < kg - .05) lab = ['1 · BUSCA A TU RIVAL', clamp((u - kb + .2) / .3)];
+    else if (u >= kg - .05 && u < kc - .05) lab = ['2 · GÍRATE: ¡ESPALDA!', clamp((u - kg + .05) / .3)];
+    else if (u >= kc - .05 && u < kr - .05) lab = ['3 · CADERA ATRÁS', clamp((u - kc + .05) / .3)];
+    else if (u >= kr - .05 && u < kbr - .05) lab = ['RODILLAS DOBLADAS', clamp((u - kr + .05) / .3)];
+    else if (u >= kbr - .05 && u < ks - .1) lab = ['BRAZOS ARRIBA', clamp((u - kbr + .05) / .3)];
+    if (lab) label(lab[0], 470, 1500, { a: lab[1], size: 46, s: .85 + .15 * eout(lab[1]) });
+    const as = clamp((u - ks + .1) / .3); if (as > 0) label('Y AHORA, ¡SALTA!', 470, 1500, { a: as, size: 54, s: .85 + .15 * eout(as) });
+    vignette(.55);
+  },
 };
 // --- 2026-12-01: pabellón con canasta a la derecha y tirador (tiro corto con brazos / tiro con piernas)
 const HOOP = { x: 740, y: 640 };
+// pone los pies de la figura en el suelo gy según la flexión de las piernas
+function footY(p, gy) { const s = p.s || 1; const lh = Math.max(Math.cos(p.hb) + Math.cos(p.hb - p.kb), Math.cos(p.hf) + Math.cos(p.hf - p.kf)); return gy - 14 * s - 158 * s * lh; }
 function gymBg(c1, c2, glow, line, windows) {
   ctx.fillStyle = vgrad(c1, c2); ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = rgrad(HOOP.x, HOOP.y - 100, 720, glow, 'rgba(0,0,0,0)'); ctx.fillRect(0, 0, W, H);
@@ -1986,7 +2101,7 @@ function captions(t) {
 }
 
 // ---------- transiciones de cámara ----------
-const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan', wallbounce: 'zoom', pinned: 'down', sideout: 'pan', admire: 'zoom', crossed: 'down', recover: 'pan', deskfeet: 'zoom', stiffland: 'down', anklewake: 'pan', glued: 'zoom', overhead: 'down', twosteps: 'pan', underball: 'zoom', flatjump: 'down', approach: 'pan' };
+const TR = { tendon: 'zoom', office: 'pan', pogo: 'pan', plate: 'down', end: 'pan', stairs: 'pan', wall: 'zoom', squeeze: 'zoom', fit: 'pan', buzzer: 'zoom', slump: 'down', cooldown: 'pan', scoreboard: 'zoom', planted: 'down', hotfloor: 'pan', net: 'zoom', knees: 'down', freeze: 'pan', sole: 'zoom', skid: 'down', wipe: 'pan', rope: 'pan', gap: 'down', sync: 'zoom', cramped: 'zoom', chase: 'down', spacing: 'zoom', heels: 'zoom', blowby: 'down', stance: 'pan', lob: 'zoom', backpedal: 'down', crossover: 'pan', serve: 'zoom', shank: 'down', platform: 'pan', shortshot: 'zoom', deadlegs: 'down', legshot: 'pan', wallbounce: 'zoom', pinned: 'down', sideout: 'pan', admire: 'zoom', crossed: 'down', recover: 'pan', deskfeet: 'zoom', stiffland: 'down', anklewake: 'pan', glued: 'zoom', overhead: 'down', twosteps: 'pan', underball: 'zoom', flatjump: 'down', approach: 'pan', glass: 'zoom', watcher: 'down', boxout: 'pan' };
 window.render = function (t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
   let i = SS.findIndex((S, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;

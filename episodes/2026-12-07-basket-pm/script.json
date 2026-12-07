@@ -1,0 +1,77 @@
+{
+ "template": "story.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: el rebote no lo gana quien más salta sino quien llega antes; en el partido after-work te quedas mirando el aro y el rival se cuela delante; bloquear el rebote: buscar a tu rival, girarte y ponerle la espalda, cadera atrás, rodillas dobladas, brazos arriba y luego saltar (estilo historia)",
+ "scenes": [
+  {
+   "say": "¿Sabías que el rebote no lo gana quien más salta, sino quien llega antes?",
+   "scene": "glass",
+   "hi": [
+    "rebote",
+    "salta",
+    "antes"
+   ]
+  },
+  {
+   "say": "Partido después del trabajo: tiran, te quedas mirando el aro… y tu rival se cuela delante y la atrapa.",
+   "scene": "watcher",
+   "hi": [
+    "trabajo",
+    "mirando",
+    "aro",
+    "cuela"
+   ]
+  },
+  {
+   "say": "Haz esto: cuando tiren, busca a tu rival, gírate y ponle la espalda. Cadera atrás, rodillas dobladas, brazos arriba. Luego salta.",
+   "scene": "boxout",
+   "hi": [
+    "busca",
+    "gírate",
+    "espalda",
+    "Cadera",
+    "rodillas",
+    "brazos",
+    "salta"
+   ]
+  },
+  {
+   "say": "En cada salto y cada caída, FORGE: placa de carbono que flexiona, talón amortiguado y soporte de arco. En nuestro perfil.",
+   "scene": "plate",
+   "hi": [
+    "FORGE",
+    "carbono",
+    "talón",
+    "arco",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Mándaselo a tu compañero. ¿Tú miras el aro o buscas a tu rival?",
+   "scene": "end",
+   "cta": true,
+   "noracket": true,
+   "hi": [
+    "Mándaselo",
+    "aro",
+    "rival"
+   ]
+  }
+ ],
+ "caption": "¿Sabías que el rebote no lo gana quien más salta, sino quien llega antes? 🏀 Partido después del trabajo: tiran, te quedas mirando el aro… y tu rival se cuela delante y la atrapa.\n\n👉 Cuando tiren, busca a tu rival\n👉 Gírate y ponle la espalda\n👉 Cadera atrás, rodillas dobladas, brazos arriba… y luego salta\n\nMándaselo a tu compañero de equipo. ¿Tú miras el aro o buscas a tu rival? 👇",
+ "hashtags": [
+  "#baloncesto",
+  "#basket",
+  "#basketamateur",
+  "#rebote",
+  "#consejosbaloncesto",
+  "#fetbull"
+ ],
+ "tiktok_title": "El rebote no lo gana quien más salta",
+ "music": {
+  "bpm": 104,
+  "key": "F"
+ }
+}
