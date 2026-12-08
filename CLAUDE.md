@@ -65,12 +65,12 @@ Hay dos ejecuciones al día: slot `am` = **10:00** y slot `pm` = **19:00** (hora
 - Ni porcentajes (+22 %, +13 %), ni precio ni descuentos, ni "previene lesiones", "cura", "elimina el dolor", ni ningún claim médico.
 - Ni promesas de rendimiento ("saltarás más"). Se describe lo que es y para qué está pensada.
 - Ni datos de estudios que no sean ciertos y generales. Ante la duda, sin cifra.
-- FORGE aparece en **una sola escena** (la penúltima): con foto real (`zone.type: "product"`) si hay fotos en `assets/product/`; si no, **sin foto** con `zone.type: "chips"` y sus 2–3 rasgos reales (formato aprobado el 2026-11-11). Nunca dibujes ni generes el producto. Cierra con "FORGE, en nuestro perfil" para crear curiosidad. Si el tema es de técnica pura, el puente es "todo empieza en el apoyo" o algo similar.
+- FORGE aparece en **una sola escena** (la penúltima). **En el estilo hype 3D es la escena `forge3d` (esquemática, "Representación ilustrativa") y lo que sigue en este punto solo vale para el formato antiguo:** con foto real (`zone.type: "product"`) si hay fotos en `assets/product/`; si no, **sin foto** con `zone.type: "chips"` y sus 2–3 rasgos reales (formato aprobado el 2026-11-11). Nunca dibujes ni generes el producto. Cierra con "FORGE, en nuestro perfil" para crear curiosidad. Si el tema es de técnica pura, el puente es "todo empieza en el apoyo" o algo similar.
 
 ## Fotos reales del producto
 En `assets/product/` (solo fotos reales de FORGE, nunca generadas). Rota la foto en cada vídeo. Si una escena `product` apunta a una foto que no existe, `render.js` se detiene. Si la carpeta está vacía, haz el vídeo sin foto (escena `chips`, ver arriba) y publícalo con normalidad; menciónalo en el resumen, sin PushNotification.
 
-## Formato de script.json
+## Formato de script.json ANTIGUO (template.html, retirado; para hype 3D mira la sección de arriba)
 ```json
 {"slot":"am|pm","sport":"padel|basket|tenis|voley|running|gym","level":"principiante|avanzado|todos","topic":"...",
  "scenes":[{"say":"texto que dice la voz","kicker":"frase pequeña con *acento*","title":["LÍNEA 1","línea *acento*"],"small":false,"zone":{...}}],
