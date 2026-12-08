@@ -79,6 +79,29 @@ function cbox(w, h, d, mat, x, y, z, g = court) { const m = new THREE.Mesh(new T
 const studio = reg(new THREE.Group()); scene.add(studio);
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.floor); f.rotation.x = -Math.PI / 2; studio.add(f);
   for (let i = -12; i <= 12; i++) { const a = new THREE.Mesh(new THREE.PlaneGeometry(40, .02), M.line); a.rotation.x = -Math.PI / 2; a.position.set(0, .003, i * 1.2); studio.add(a); const b = a.clone(); b.rotation.z = Math.PI / 2; b.position.set(i * 1.2, .003, 0); studio.add(b); } }
+// ---------- pista de PÁDEL (2026-12-08). Eje largo en x: de -10 a 10, ancho z de -5 a 5, red en x = 0 (0,88 m).
+// Misma estética: suelo negro brillante, líneas tenues, cristales de fondo casi invisibles y reja metálica lateral.
+// Protagonista en x < 0 (su lado), rival al fondo en x > 0. rejaHit = panel rojo para marcar una bola contra la reja.
+const PADEL = { NET: .88, L: 10, Wd: 5 };
+const padel = reg(new THREE.Group()); scene.add(padel);
+const rejaHit = reg(new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }))); scene.add(rejaHit);
+{
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.floor); f.rotation.x = -Math.PI / 2; padel.add(f);
+  const ln = (x1, z1, x2, z2, mat = M.line) => { const L = Math.hypot(x2 - x1, z2 - z1); const m = new THREE.Mesh(new THREE.PlaneGeometry(L, .06), mat); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(z2 - z1, x2 - x1); m.position.set((x1 + x2) / 2, .004, (z1 + z2) / 2); padel.add(m); };
+  for (const s of [-1, 1]) { ln(s * 6.95, -5, s * 6.95, 5); ln(s * 10, -5, s * 10, 5); ln(-10, s * 5, 10, s * 5); }
+  ln(-6.95, 0, 6.95, 0);
+  // red: malla en alambre + cinta blanca + postes
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(10, PADEL.NET, 60, 6), new THREE.MeshBasicMaterial({ color: '#9aa4b0', wireframe: true, transparent: true, opacity: .35 })); net.rotation.y = Math.PI / 2; net.position.set(0, PADEL.NET / 2, 0); padel.add(net);
+  cbox(.05, .06, 10, new THREE.MeshBasicMaterial({ color: '#e8ecf2' }), 0, PADEL.NET, 0, padel);
+  for (const z of [-5, 5]) cbox(.08, .95, .08, M.frame, 0, .475, z, padel);
+  // cristales de fondo (3 m) y laterales junto al fondo (2 m de largo); reja metálica en el resto del lateral
+  for (const s of [-1, 1]) {
+    cbox(.04, 3, 10, M.glass, s * 10, 1.5, 0, padel); cbox(.06, .06, 10, M.frame, s * 10, 3, 0, padel);
+    for (const z of [-5, 5]) { cbox(2, 3, .04, M.glass, s * 9, 1.5, z, padel); cbox(2, .06, .06, M.frame, s * 9, 3, z, padel); cbox(.08, 3, .08, M.frame, s * 8, 1.5, z, padel); }
+  }
+  const reja = new THREE.MeshBasicMaterial({ color: '#56606c', wireframe: true, transparent: true, opacity: .28 });
+  for (const z of [-5, 5]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 3, 48, 9), reja); m.position.set(0, 1.5, z); padel.add(m); cbox(16, .05, .05, M.frame, 0, 3, z, padel); for (const x of [-4, 0, 4]) cbox(.06, 3, .06, M.frame, x, 1.5, z, padel); }
+}
 // focos (conos de luz)
 const cones = [];
 for (const [x, z] of [[-1, 0], [2, .2]]) { const g = new THREE.ConeGeometry(2.4, 12, 32, 1, true); g.translate(0, -6, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#9cc8ff', transparent: true, opacity: .035, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.position.set(x, 12, z); scene.add(m); cones.push(m); }
@@ -103,7 +126,7 @@ function makePlayer(outline) {
   const leg = z => { const th = new THREE.Group(); th.position.set(0, -.02, z); pelvis.add(th); add(th, cap(.085, .3), 0, -.22, 0); const kn = new THREE.Group(); kn.position.y = -.46; th.add(kn); add(kn, cap(.06, .34), 0, -.23, 0); const an = new THREE.Group(); an.position.y = -.46; kn.add(an); add(an, cap(.055, .16), .07, -.04, 0, Math.PI / 2); return { th, kn, an }; };
   const arm = z => { const sh = new THREE.Group(); sh.position.set(0, .56, z); torso.add(sh); add(sh, cap(.055, .22), 0, -.16, 0); const el = new THREE.Group(); el.position.y = -.33; sh.add(el); add(el, cap(.045, .2), 0, -.14, 0); const hand = new THREE.Group(); hand.position.y = -.31; el.add(hand); add(hand, new THREE.SphereGeometry(.06, 12, 10), 0, 0, 0); return { sh, el, hand }; };
   const lb = leg(-.11), lf = leg(.11), ab = arm(-.23), af = arm(.23);
-  const P = { root, outMat };
+  const P = { root, outMat, hand: af.hand };
   // pose con los ángulos de POSE (vista lateral, mirando a +x); yaw gira todo el cuerpo (Math.PI = mira a -x)
   P.set = (p, x, z, lift = 0, yaw = 0, look = 0) => {
     root.visible = true; const L = .46, hh = Math.max(Math.cos(p.hb) + Math.cos(p.hb - p.kb), Math.cos(p.hf) + Math.cos(p.hf - p.kf));
@@ -131,6 +154,30 @@ const hero = makePlayer(LIME), rival = makePlayer(RED), extra = makePlayer('#cfe
 // ---------- balón ----------
 const ballTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#ff7a1a'; x.fillRect(0, 0, 512, 256); x.strokeStyle = '#2a1004'; x.lineWidth = 7; for (const xx of [0, 128, 256, 384]) { x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, 256); x.stroke(); } x.beginPath(); x.moveTo(0, 128); x.lineTo(512, 128); x.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const ball = reg(new THREE.Mesh(new THREE.SphereGeometry(.15, 32, 20), new THREE.MeshStandardMaterial({ map: ballTex, roughness: .7, emissive: '#ff5a00', emissiveIntensity: .08 }))); scene.add(ball);
+
+// ---------- pádel (2026-12-08): pala en la mano delantera + pelota amarilla ----------
+// hero.racket.visible = true para mostrarla; hero.racketHead() = centro del cordaje en el mundo; racketGlow(p, 0..1) ilumina el borde.
+function addRacket(P, col) {
+  const g = reg(new THREE.Group()); P.hand.add(g);
+  const outM = new THREE.MeshBasicMaterial({ color: col, side: THREE.BackSide, transparent: true });
+  const handle = new THREE.Mesh(new THREE.CapsuleGeometry(.02, .15, 4, 10), M.body); handle.position.y = -.1; g.add(handle);
+  const hg = new THREE.CylinderGeometry(.16, .16, .032, 36); hg.rotateZ(Math.PI / 2); hg.scale(1, 1.18, 1);
+  const head = new THREE.Mesh(hg, M.body); head.position.y = -.36; g.add(head);
+  const o = new THREE.Mesh(hg, outM); o.scale.setScalar(1.1); head.add(o);
+  P.racket = g; P.racketOut = outM; P.racketHead = () => { P.root.updateMatrixWorld(true); const a = V(0, 0, 0); head.getWorldPosition(a); return a; };
+}
+addRacket(hero, LIME); addRacket(rival, RED);
+function racketGlow(P, k) { P.racketOut.color.set(P === hero ? LIME : RED).multiplyScalar(1 + 2.2 * k); }
+const pball = reg(new THREE.Mesh(new THREE.SphereGeometry(.07, 24, 16), new THREE.MeshStandardMaterial({ color: '#ffe23a', emissive: '#ffcc00', emissiveIntensity: .7, roughness: .6 }))); scene.add(pball);
+const VPOSE = {
+  // volea: raqueta delante del pecho, quieta
+  ready: { tor: R(12), hb: R(-14), kb: R(34), fb: R(4), hf: R(22), kf: R(40), ff: R(2), sb: R(40), eb: R(70), sf: R(55), ef: R(55) },
+  // bloqueo: paso adelante con el pie contrario, brazo apenas avanza
+  block: { tor: R(16), hb: R(-22), kb: R(18), fb: R(10), hf: R(38), kf: R(30), ff: R(2), sb: R(30), eb: R(60), sf: R(72), ef: R(42) },
+  // error: brazo armado muy atrás como en una derecha
+  wind: { tor: R(0), hb: R(-10), kb: R(20), fb: R(4), hf: R(14), kf: R(24), ff: R(2), sb: R(50), eb: R(60), sf: R(-70), ef: R(40) },
+  swing: { tor: R(22), hb: R(-12), kb: R(24), fb: R(4), hf: R(24), kf: R(30), ff: R(2), sb: R(-10), eb: R(40), sf: R(140), ef: R(10) },
+};
 
 // ---------- piezas de apoyo ----------
 const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false });
@@ -270,6 +317,85 @@ const SCENES = {
     const as = clamp((u - ks + .1) / .25); if (as > 0) hud(text3d('¡SALTA!', LIME, .7), 6, 650, 430, as);
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 46 }); });
   },
+  // --- 2026-12-08 (pádel): GANCHO. Cámara pegada a la pelota que viene del rival a toda velocidad; cámara lenta orbitando
+  // la pala quieta en el impacto; la bola vuelve corta y baja. Texto 3D VOLEA → BLOQUEA.
+  volleyhook3d(u, S) {
+    padel.visible = true; mood('cold');
+    const F0 = .85, F1 = 1.75, s = slow(u, F0, F1);
+    hero.set(mix(VPOSE.ready, VPOSE.block, clamp((s - F0 + .25) / .25) * (1 - .6 * clamp((s - F0 - .6) / .5))), -1.9, .3, 0, 0, R(-8)); hero.racket.visible = true;
+    rival.set({ ...VPOSE.swing, tor: R(14) }, 7.6, -.6, 0, Math.PI, 0); rival.racket.visible = true;
+    racketGlow(hero, clamp(1 - Math.abs(s - F0) / .35));
+    const ch = hero.racketHead(), from = V(7.0, 1.35, -.6);
+    const inP = x => { const k = clamp((x + .15) / (F0 + .15)); return V(lerp(from.x, ch.x + .1, k), lerp(from.y, ch.y, k) + .45 * 4 * k * (1 - k), lerp(from.z, ch.z, k)); };
+    pball.visible = true;
+    if (s < F0) pball.position.copy(inP(s));
+    else { const k = clamp((s - F0) / .9), to = V(2.6, .07, -1.0); pball.position.set(lerp(ch.x + .1, to.x, k), lerp(ch.y, to.y, k) + .7 * 4 * k * (1 - k), lerp(ch.z, to.z, k)); }
+    // cámara: persecución pegada a la pelota → órbita lenta alrededor de la pala → plano lateral bajo
+    if (u < F0) { const b = inP(u), p = b.clone().add(V(1.9, .35, -.16)); C(p, V(ch.x, ch.y - .1, ch.z), lerp(44, 38, u / F0), R(5)); }
+    else if (u < F1) { const e = ease((u - F0) / (F1 - F0)), a = lerp(R(30), R(115), e); C(V(ch.x + 1.7 * Math.cos(a), ch.y + .15 - .2 * e, ch.z + 1.7 * Math.sin(a)), ch, 36, R(-5)); }
+    else { const [p, g, f] = keys(u, [[F1, V(-1.4, .45, 4.6), V(-.2, 1.25, .1), 42], [S.dur + .5, V(-2.0, .5, 4.9), V(0, 1.2, .1), 42]]); C(p, g, f, R(5)); }
+    if (u > F0 && u < F0 + .12) S.fx.push(() => { o.fillStyle = `rgba(255,255,255,${(1 - (u - F0) / .12) * .85})`; o.fillRect(0, 0, W, H); });
+    const kv = S.at('volea'), kg = S.at('golpea'), kb = S.at('bloquea');
+    const av = clamp((u - kv + .05) / .25) * (1 - clamp((u - kb + .15) / .15)), ab = clamp((u - kb + .05) / .25);
+    if (av > 0) hud(text3d('VOLEA', '#f4f6f0', .62), 6.5, 640, 470, av);
+    if (ab > 0) hud(text3d('BLOQUEA', LIME, .56), 6.5, 640, 470, ab);
+    const ag = clamp((u - kg + .1) / .3);
+    S.fx.push(() => { label('NO SE GOLPEA', 470, 1480, { a: ag * (1 - .45 * ab), size: 40, bg: '#ff4a3a', fg: '#fff', s: 1 }); label('SE BLOQUEA', 470, 1570, { a: ab, size: 48 }); });
+  },
+  // --- 2026-12-08 (pádel): después del trabajo, subes a la red, llega una bola fácil, armas el brazo atrás y ¡a la reja!
+  swing3d(u, S) {
+    padel.visible = true; mood('warm');
+    const ks = S.at('subes'), kr = S.at('red'), kbo = S.at('bola'), kar = S.at('armas'), kat = S.at('atrás'), kre = S.at('reja');
+    const tc = Math.min(kre - .2, kat + .55);
+    // camina hasta la red
+    const w0 = ks - .1, w1 = kr + .35, wk = clamp((u - w0) / (w1 - w0)); let x = lerp(-6.5, -1.6, ease(wk)), p = wk > 0 && wk < 1 ? walk(u * 11) : VPOSE.ready;
+    if (u > kar - .1) p = mix(VPOSE.ready, VPOSE.wind, clamp((u - kar + .1) / .45));
+    if (u > tc - .14) p = mix(VPOSE.wind, VPOSE.swing, clamp((u - tc + .14) / .2));
+    hero.set(p, x, .3, 0, 0, R(-6)); hero.racket.visible = true;
+    rival.set(u > kbo - .3 ? mix(VPOSE.ready, { ...VPOSE.swing, tor: R(10) }, clamp((u - kbo + .3) / .25)) : VPOSE.ready, 6.8, -.8, 0, Math.PI, 0); rival.racket.visible = true;
+    // bola fácil (lenta, con parábola) → toca el marco y sale a la reja lateral
+    const t0 = kbo - .1, ch = hero.racketHead(), hitP = V(-1.15, 1.35, .55), fence = V(-3.4, 1.9, 4.95);
+    pball.visible = u > t0;
+    if (u < tc) { const k = clamp((u - t0) / (tc - t0)); pball.position.set(lerp(6.2, hitP.x, k), lerp(1.0, hitP.y, k) + 1.3 * 4 * k * (1 - k), lerp(-.8, hitP.z, k)); }
+    else if (u < tc + .45) { const k = (u - tc) / .45; pball.position.set(lerp(hitP.x, fence.x, k), lerp(hitP.y, fence.y, k) + .4 * 4 * k * (1 - k), lerp(hitP.z, fence.z, k)); }
+    else { const k = clamp((u - tc - .45) / .6); pball.position.set(fence.x - .3 * k, lerp(fence.y, .07, k * k), fence.z - .25 - .3 * k); }
+    const hit = clamp(1 - Math.abs(u - tc - .45) / .5); rejaHit.visible = u > tc + .3; rejaHit.material.opacity = .3 * hit; rejaHit.scale.setScalar(.6); rejaHit.position.set(fence.x, fence.y, 4.97);
+    // cámara: por detrás mientras subes → lateral bajo al armar el brazo → latigazo hacia la reja
+    const [cp, cg, f] = keys(u, [[0, V(-9.0, 1.7, 1.8), V(1, 1.1, 0), 42], [w1, V(-4.6, 1.2, 2.4), V(.5, 1.2, .2), 40], [kar - .1, V(-2.6, .75, 3.8), V(-1.3, 1.3, .4), 40], [tc, V(-2.4, .7, 3.6), V(-1.3, 1.3, .6), 40], [tc + .45, V(-.4, 1.1, .6), V(-3.4, 1.6, 4.9), 44], [S.dur + .5, V(0, 1.0, .2), V(-3.6, 1.5, 4.9), 46]]);
+    C(cp, cg, f, R(-4));
+    const a0 = clamp(u / .25) * (1 - clamp((u - ks - .2) / .3)), ar = clamp((u - kr + .1) / .3) * (1 - clamp((u - kar) / .3)), aa = clamp((u - kat + .15) / .3), are = clamp((u - kre + .05) / .25);
+    floorRing.visible = ar > 0; floorRing.material.color.set(LIME); floorRing.material.opacity = ar * .8; floorRing.position.set(-1.6, .01, .3);
+    if (are > 0) hud(text3d('¡A LA REJA!', RED, .24), 2.9, 640, 470, are);
+    S.fx.push(() => { big(['20:30'], 540, 640, 150, a0, '#ffe2c0'); label('EN LA RED', 470, 1480, { a: ar, size: 40, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('BRAZO ATRÁS', 470, 1570, { a: aa, size: 48, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-08 (pádel): el ejercicio. Raqueta delante y quieta, paso con el pie contrario, empuja corto. 10 voleas.
+  blockstep3d(u, S) {
+    padel.visible = true; mood('lime');
+    const kd = S.at('delante'), kp = S.at('Paso'), ke = S.at('empuja'), kc = S.at('corto'), kdz = S.at('Diez');
+    // bolas cada L segundos a partir del paso; en el impacto: paso adelante + pala quieta; la bola vuelve corta y baja
+    const L = 1.5, t0 = kp - .6, n = u > t0 ? Math.floor((u - t0) / L) : -1, q = u > t0 ? ((u - t0) % L) : -1, tin = .75;
+    const stepK = q < 0 ? 0 : q < tin - .25 ? 0 : q < tin ? (q - tin + .25) / .25 : q < tin + .5 ? 1 : 1 - clamp((q - tin - .5) / .25);
+    let p = u < kd - .15 ? { ...POSE.stand, sf: R(10), ef: R(20) } : mix({ ...POSE.stand, sf: R(10), ef: R(20) }, VPOSE.ready, clamp((u - kd + .15) / .35));
+    p = mix(p, VPOSE.block, ease(stepK));
+    hero.set(p, -2.0 + .3 * ease(stepK), .3, 0, 0, R(-6)); hero.racket.visible = true;
+    racketGlow(hero, u > kd - .1 && u < kp ? .6 + .4 * Math.sin(u * 8) : clamp(1 - Math.abs(q - tin) / .3) * .9);
+    rival.set(VPOSE.ready, 6.4, -.7, 0, Math.PI, 0); rival.racket.visible = true;
+    const ch = hero.racketHead(); pball.visible = q >= 0 && n < 6;
+    if (q >= 0 && q < tin) { const k = q / tin; pball.position.set(lerp(6.0, ch.x + .1, k), lerp(1.1, ch.y, k) + .55 * 4 * k * (1 - k), lerp(-.7, ch.z, k)); }
+    else if (q >= tin) { const k = clamp((q - tin) / .6), to = V(2.2, .07, -.4 + .3 * Math.sin(n)); pball.position.set(lerp(ch.x + .1, to.x, k), lerp(ch.y, to.y, k) + .5 * 4 * k * (1 - k), lerp(ch.z, to.z, k)); }
+    // "corto": la trayectoria corta y baja marcada en lima
+    const ac = clamp((u - kc + .1) / .3) * (1 - clamp((u - kdz + .2) / .3));
+    if (ac > 0) { const a = ch.clone().add(V(.1, 0, 0)); eyeLine.material.color.set(LIME); lookLine(a, V(2.2, .1, -.4), ac); }
+    // anillo en el pie que da el paso
+    const ap = clamp((u - kp + .1) / .3) * (1 - clamp((u - ke) / .3)); floorRing.visible = ap > 0; floorRing.material.color.set(LIME); floorRing.material.opacity = ap * (.6 + .3 * Math.sin(u * 9)); floorRing.position.set(-1.35, .01, .45); floorRing.scale.setScalar(.7);
+    // cámara: lateral a media altura → a ras de suelo para el paso → lateral amplio → por detrás del hombro para las 10 voleas
+    const [cp, cg, f] = keys(u, [[0, V(-1.0, 1.3, 4.6), V(-1.6, 1.1, .2), 40], [kp - .2, V(-1.1, 1.2, 4.2), V(-1.6, 1.0, .2), 40], [kp + .3, V(-.4, .35, 3.7), V(-1.6, .7, .3), 42], [ke - .1, V(-.4, .4, 3.8), V(-1.5, .8, .3), 42], [ke + .4, V(-1.3, 1.2, 6.2), V(-.8, .9, 0), 50], [kdz - .1, V(-1.1, 1.2, 6.0), V(-.6, .9, 0), 50], [kdz + .5, V(-4.6, 1.5, 3.4), V(1.6, 1.1, -1.2), 42], [S.dur + .5, V(-5.0, 1.6, 3.8), V(1.6, 1.1, -1.3), 42]]);
+    C(cp, cg, f, R(4));
+    const steps = [[kd, kp, '1 · RAQUETA DELANTE Y QUIETA'], [kp, ke, '2 · PASO CON EL PIE CONTRARIO'], [ke, kdz, '3 · EMPUJA CORTO']];
+    const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05), az = clamp((u - kdz + .05) / .25);
+    if (az > 0) hud(text3d('x10', LIME, .8), 6, 640, 560, az);
+    S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 42 }); if (az > 0) label('10 VOLEAS ANTES DE JUGAR', 470, 1500, { a: az, size: 42 }); });
+  },
   // --- 2026-12-07: FORGE esquemática en 3D (nunca foto). Placa de carbono que flexiona, talón amortiguado, soporte de arco.
   forge3d(u, S) {
     studio.visible = true; mood('white'); FORGE.g.visible = true; key.intensity = 45;
@@ -286,7 +412,21 @@ const SCENES = {
     S.fx.push(() => { label('PLACA DE CARBONO', 470, 1330, { a: ac, size: 38 }); label('TALÓN AMORTIGUADO', 470, 1420, { a: at, size: 38, bg: '#8cbcff' }); label('SOPORTE DE ARCO', 470, 1510, { a: aa, size: 38, bg: '#f4f6f0' }); smallNote('Representación ilustrativa', 1595); });
   },
   // --- 2026-12-07: cierre/CTA. Protagonista bloqueando bajo el foco, órbita lenta, pregunta en 3D, FETBULL abajo.
+  // 2026-12-08: con "cta": {"court":"padel", "label", "k1", "w1", "q1", "w2", "q2"} en la escena del script.json se adapta a pádel;
+  // sin "cta" hace exactamente lo de siempre (baloncesto, ¿ARO O RIVAL?).
   cta3d(u, S) {
+    const CT = S.s.cta;
+    if (CT && CT.court === 'padel') {
+      padel.visible = true; mood('lime');
+      hero.set(VPOSE.ready, -1.9, .3, 0, 0, R(-6)); hero.racket.visible = true; racketGlow(hero, .5 + .3 * Math.sin(u * 5));
+      rival.set(VPOSE.ready, 5.8, -.7, 0, Math.PI, 0); rival.racket.visible = true;
+      const a = lerp(R(-75), R(-35), u / S.dur); C(orbit(V(-1.9, 0, .3), 5.6, a, 1.3), V(-1.2, 1.3, .2), 42, R(-4));
+      const a1 = clamp((u - S.at(CT.w1) + .1) / .25), a2 = clamp((u - S.at(CT.w2) + .1) / .25), am = clamp((u - S.at(CT.k1)) / .3);
+      if (a1 > 0) hud(text3d(CT.q1, '#f4f6f0', .4), 6.2, 600, 470, a1);
+      if (a2 > 0) hud(text3d(CT.q2, LIME, .4), 6.2, 760, 470, a2);
+      S.fx.push(() => { label(CT.label, 470, 1480, { a: am, size: 38 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
+      return;
+    }
     court.visible = true; mood('lime');
     rival.set({ ...POSE.ready, ...ARMS_UP }, -.4, .05, 0, 0, R(-15)); hero.set({ ...POSE.boxLow, ...ARMS_UP }, .3, .05, 0, 0, 0);
     ball.visible = true; { const w = u * 5; ball.position.set(RIM.x + Math.cos(w) * .18, RIM.y + .18 + Math.abs(Math.sin(w * 1.3)) * .25, Math.sin(w) * .18); }
@@ -319,7 +459,7 @@ const FORGE = (() => {
 // ---------- fotograma ----------
 window.render = async function (t) {
   await fontReady;
-  for (const x of all) x.visible = false; floorRing.scale.setScalar(1); rimLight.intensity = 8; key.intensity = 200; back.intensity = 320; FX.length = 0;
+  for (const x of all) x.visible = false; floorRing.scale.setScalar(1); rimLight.intensity = 8; key.intensity = 200; back.intensity = 320; FX.length = 0; eyeLine.material.color.set('#ffe9c8'); racketGlow(hero, 0); racketGlow(rival, 0);
   let i = SS.findIndex((X, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;
   const X = SS[i], u = Math.max(0, t - X.T.start), fn = SCENES[X.s.scene];
   if (!fn) throw new Error('escena no existe: ' + X.s.scene);

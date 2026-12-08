@@ -1,0 +1,84 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: la volea no se golpea, se bloquea; en el partido after-work subes a la red, armas el brazo atrás como en una derecha y la mandas a la reja; raqueta delante y quieta, paso hacia la bola con el pie contrario y empujar corto; 10 voleas así con tu compañero antes de jugar (estilo hype 3D)",
+ "scenes": [
+  {
+   "say": "¿Sabías que en pádel la volea no se golpea… se bloquea?",
+   "scene": "volleyhook3d",
+   "hi": [
+    "volea",
+    "golpea",
+    "bloquea"
+   ]
+  },
+  {
+   "say": "Partido después del trabajo: subes a la red, te llega una bola fácil, armas el brazo atrás… y a la reja.",
+   "scene": "swing3d",
+   "hi": [
+    "trabajo",
+    "red",
+    "atrás",
+    "reja"
+   ]
+  },
+  {
+   "say": "Haz esto: raqueta delante y quieta. Paso hacia la bola con el pie contrario. Y empuja corto, como si la pararas. Diez voleas así antes de jugar.",
+   "scene": "blockstep3d",
+   "hi": [
+    "delante",
+    "quieta",
+    "paso",
+    "contrario",
+    "corto",
+    "Diez"
+   ]
+  },
+  {
+   "say": "Todo empieza en el apoyo. FORGE: placa de carbono que flexiona, talón amortiguado y soporte de arco. En nuestro perfil.",
+   "scene": "forge3d",
+   "hi": [
+    "apoyo",
+    "FORGE",
+    "carbono",
+    "talón",
+    "arco",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Guárdalo para tu próximo partido. ¿Tú golpeas la volea o la bloqueas?",
+   "scene": "cta3d",
+   "hi": [
+    "Guárdalo",
+    "golpeas",
+    "bloqueas"
+   ],
+   "cta": {
+    "court": "padel",
+    "label": "GUÁRDALO PARA TU PRÓXIMO PARTIDO",
+    "k1": "Guárdalo",
+    "w1": "golpeas",
+    "q1": "¿GOLPEAS",
+    "w2": "bloqueas",
+    "q2": "O BLOQUEAS?"
+   }
+  }
+ ],
+ "caption": "¿Sabías que en pádel la volea no se golpea… se bloquea? 🎾 Partido después del trabajo: subes a la red, te llega una bola fácil, armas el brazo atrás… y a la reja.\n\n👉 Raqueta delante y quieta, sin llevarla atrás\n👉 Paso hacia la bola con el pie contrario\n👉 Empuja corto, como si la pararas\n\nPrueba 10 voleas así con tu compañero antes de jugar. Guárdalo para tu próximo partido. ¿Tú golpeas la volea o la bloqueas? 👇",
+ "hashtags": [
+  "#padel",
+  "#pádel",
+  "#padelamateur",
+  "#volea",
+  "#consejospadel",
+  "#fetbull"
+ ],
+ "tiktok_title": "La volea no se golpea, se bloquea",
+ "music": {
+  "bpm": 98,
+  "key": "D"
+ }
+}
