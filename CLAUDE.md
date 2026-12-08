@@ -1,29 +1,30 @@
 # Fábrica diaria de vídeos FetBull
 
-## ⛔ NORMA DEL USUARIO (2026-12-01): NO SUBIR VÍDEO SIN AUDIO
-Mientras la clave de ElevenLabs de la tarea dé 401, **no subas nunca un vídeo sin audio**: ni al repositorio (nada de `video_sin_audio.mp4`, `video_musica.mp4` ni similares) ni a Metricool.
-- Si toca el apaño del conector ElevenLabs + sandbox de Higgsfield (ver `episodes/2026-12-01-basket-pm/NOTA.md`), sube al repo solo el código (escenas de `engine/story.html`), `script.json`, `timing.json` y `NOTA.md`. El render completo con voz se hace dentro del sandbox de Higgsfield (clona allí el repo y ejecuta `render.js` + `audio.py`), o el vídeo pasa al sandbox con `media_upload` de Higgsfield, nunca a través de GitHub.
-- Antes de programar, comprueba con ffprobe que el `final.mp4` tiene pista de audio con la voz. Si no la tiene, no lo programes y avisa con PushNotification.
+## ⛔ NORMAS DEL USUARIO
+- **2026-12-07: NO USES HIGGSFIELD** (ni su sandbox, ni `media_upload`, ni ninguna herramienta `mcp_higgsfield_ai`). El apaño de `episodes/2026-12-01-basket-pm/NOTA.md` queda prohibido.
+- **2026-12-01: NO SUBIR VÍDEO SIN AUDIO.** Nunca subas un vídeo sin la voz: ni al repositorio (nada de `video_sin_audio.mp4`, `video_musica.mp4` ni similares) ni a Metricool. Antes de programar, comprueba con ffprobe que el `final.mp4` tiene pista de audio con la voz.
+- Consecuencia: si la clave de ElevenLabs de la tarea da 401, no hay forma de tener la voz aquí (el conector ElevenLabs genera el audio, pero el proxy no deja descargar de elevenlabsusercontent.com). En ese caso sube solo el código (escenas nuevas + `script.json` + `timing.json` + `NOTA.md`), **no programes nada** y avisa con PushNotification de que hace falta una clave nueva de ElevenLabs.
 
-## ⚠️ ESTILO ACTUAL: "historia ilustrada" (semana de prueba desde el 2026-11-18)
-Desde el 2026-11-18 TODOS los vídeos usan la plantilla `engine/story.html` (`"template": "story.html"` en script.json). El formato antiguo de texto sobre negro (template.html) está retirado: retenía muy mal (52–76 % se iba en 3 s). Referencia aprobada: `episodes/2026-11-18-padel-pm` ("Tu pie es un muelle"). De momento hay **1 vídeo al día, a las 19:00**.
+## ⚠️ ESTILO ACTUAL: "HYPE 3D" (aprobado por el usuario el 2026-12-07)
+Desde el 2026-12-07 TODOS los vídeos usan la plantilla **`engine/hype3d.html`** (`"template": "hype3d.html"` en script.json). Es 3D de verdad (Three.js, en `engine/vendor/`), renderizado fotograma a fotograma por `render.js`. Los estilos anteriores (`story.html`, `template.html`) quedan retirados; no los uses. Referencia aprobada: `episodes/2026-12-07-basket-pm` ("El rebote no lo gana quien más salta"). **1 vídeo al día, a las 19:00.**
 
-**Guion (25–35 s, 420–500 caracteres de voz, 5–6 escenas):**
-1. Gancho = pregunta o dato curioso que te hace imaginar algo ("¿Sabías que cada vez que saltas, tu pie funciona como un muelle?"). Nunca "Comentasteis…".
-2. Mini historia con una situación real del jugador (sale de la oficina, tercer set, vestuario, partido del domingo…).
-3. El consejo o ejercicio concreto, con series/repeticiones si aplica (seguro y general).
-4. Puente natural a FORGE con lo que hace de verdad (placa de carbono que flexiona y recupera la forma, talón amortiguado, soporte de arco). Escena con la etiqueta "Representación ilustrativa".
+**Guion (25–35 s, 420–500 caracteres de voz, 5–6 escenas)**, la misma estructura que funcionaba:
+1. Gancho = pregunta o dato curioso que te hace imaginar algo ("¿Sabías que el rebote no lo gana quien más salta…?"). Nunca "Comentasteis…".
+2. Mini historia con una situación real del jugador (partido after-work, tercer set, último cuarto…).
+3. El consejo o ejercicio concreto, en pasos, con series/repeticiones si aplica (seguro y general).
+4. Puente natural a FORGE (escena `forge3d`, esquemática, con "Representación ilustrativa").
 5. Cierre: guardar / mandárselo al compañero + una pregunta real para comentar.
 
-**script.json:** cada escena es `{"say": "...", "scene": "<nombre>", "hi": ["palabra", ...]}` (`hi` = palabras que se resaltan en lima en los subtítulos). Mantén `"template": "story.html"`, `music` con `bpm` 90–110, y caption, hashtags y tiktok_title como siempre.
+**script.json:** cada escena es `{"say": "...", "scene": "<nombre>", "hi": ["palabra", ...]}` (`hi` = palabras en lima en los subtítulos). Mantén `"template": "hype3d.html"`, `music` (`bpm` 90–110, `key`), caption, hashtags y tiktok_title.
 
-**Escenas:** viven en el objeto `SCENES` de `engine/story.html`. Biblioteca actual: `court`, `tendon`, `office`, `pogo`, `plate`, `end`.
-- Cada vídeo nuevo **crea 2–3 escenas NUEVAS** para su tema (añádelas a `SCENES` con un nombre nuevo y su transición en `TR`: `pan`, `down` o `zoom`) y reutiliza como mucho 3 de la biblioteca. Que nunca se repita la misma secuencia de escenas de un vídeo anterior.
-- No cambies el aspecto de las escenas existentes (solo arreglos de errores).
-- Usa las piezas que hay: `figure()` con `POSE`/`mix`/`walk`/`pogo` (jugador en silueta con borde lima), `nightCourt`, `label`, `spring`, `glowLine`, `bigText`, `vignette`, y `S.at('palabra')` para que algo aparezca justo cuando la voz lo dice.
-- Reglas visuales: protagonista en silueta, luz de cine y un color dominante por escena (cálido/atardecer, azul frío, oscuro + lima); objetos grandes; siempre algo en movimiento; nada importante en los 300 px de abajo ni en los 150 px de la derecha (ahí van los botones de Instagram/TikTok). Los subtítulos son automáticos (arriba).
-- Nunca dibujes FORGE como si fuera una foto real: siempre esquemático y con "Representación ilustrativa".
-- Revisa al menos 8 fotogramas de prueba repartidos por todo el vídeo antes del render final.
+**Escenas 3D:** viven en el objeto `SCENES` de `engine/hype3d.html`. Biblioteca: `rebound3d` (gancho), `cutin3d`, `boxout3d`, `forge3d` (producto), `cta3d` (cierre).
+- Cada escena es `nombre(u, S) { ... }`: `u` = segundos desde que empieza la escena, `S.at('palabra')` = segundo en que la voz dice esa palabra, `S.dur` = duración. Coloca lo que uses y llama a `C(pos, target, fov, roll)` para la cámara (o `keys(u, [[u, pos, target, fov], ...])` para moverla). Lo que no toques queda oculto solo.
+- Piezas: `court` (pista de baloncesto con canasta en `RIM`), `studio` (estudio negro), `hero` (protagonista, contorno lima), `rival` (rojo), `extra` (blanco azulado) con `.set(POSE/mix/walk, x, z, lift, yaw, look)` y `.hands()`; `ball`; `floorRing`; `lookLine`; `FORGE` (plantilla esquemática con `.flex()`); `mood('cold'|'warm'|'lime'|'white')` = color dominante de la escena; `slow(u, a, b)` = cámara lenta; `text3d('TEXTO', color, tamaño)` + `hud(m, dist, py, px, a)` para letras 3D gigantes (Anton, con tildes; `py` entre 560 y 1350); `S.fx.push(() => label(...))` para rótulos 2D.
+- Cada vídeo nuevo **crea 2–3 escenas NUEVAS** para su tema (añádelas a `SCENES` con nombre nuevo y comentario con fecha) y reutiliza como mucho 3 de la biblioteca (normalmente `forge3d` y `cta3d`, adaptando textos si hace falta sin romper vídeos anteriores). Nunca la misma secuencia de escenas que un vídeo anterior.
+- **Otros deportes:** de momento solo existe la pista de baloncesto. La primera vez que toque pádel, tenis, vóley, running o gym, construye su pista/escenario en el kit (función nueva junto a `court`, misma estética: suelo negro brillante, líneas tenues, focos) y documéntala aquí.
+- **Reglas visuales hype:** estudio negro con suelo brillante y focos; jugadores de metal oscuro con contorno de color (protagonista lima, rival rojo); bloom; cámara baja e inclinada (`roll` 3–6°) y siempre en movimiento; un color dominante por escena con `mood`; destello blanco automático en cada corte. **El primer segundo tiene que parar el scroll**: cámara que persigue la acción, cámara lenta en el momento clave, letras 3D gigantes que entran de golpe. Nada importante en los 300 px de abajo ni en los 150 px de la derecha; los subtítulos son automáticos (arriba, y=330). Cuidado con los planos cenitales: el foco trasero se refleja en el suelo (baja `back.intensity`, como en `boxout3d`).
+- Nunca dibujes FORGE como si fuera una foto real: siempre la plantilla esquemática de `forge3d` y "Representación ilustrativa".
+- Revisa al menos 8 fotogramas de prueba repartidos por todo el vídeo (`--preview`) antes del render final. El render va a ~0,8 s por fotograma (unos 12 min para 30 s): lánzalo en segundo plano y comprueba el log.
 
 Cada ejecución crea **1 vídeo corto** (1080x1920, 25–35 s) y lo deja programado en Metricool para Instagram (@fet.bull, Reel) y TikTok (@fetbull_insole).
 Hay dos ejecuciones al día: slot `am` = **10:00** y slot `pm` = **19:00** (hora de Madrid).
@@ -31,7 +32,7 @@ Hay dos ejecuciones al día: slot `am` = **10:00** y slot `pm` = **19:00** (hora
 ## Pasos de cada ejecución
 1. Lee los temas ya usados: `grep -h '"topic"' episodes/*/script.json`. No repitas tema ni gancho de los últimos 30 días.
 2. Elige deporte y nivel con la rotación (abajo) y escribe `episodes/AAAA-MM-DD-<deporte>-<slot>/script.json`.
-3. `python3 engine/tts.py <ep>` (necesita `ELEVENLABS_API_KEY`) → `python3 engine/audio.py <ep>` → `node engine/render.js <ep> --preview t1,t2,t3,t4` y **mira los fotogramas** (texto completo, nada cortado, foto del producto visible si la hay). Corrige y repite. Después `node engine/render.js <ep>`.
+3. `python3 engine/tts.py <ep>` (necesita `ELEVENLABS_API_KEY`) → `python3 engine/audio.py <ep>` → `node engine/render.js <ep> --preview t1,...,t8` y **mira los fotogramas** (texto completo, nada cortado, nada quemado por el bloom). Corrige y repite. Después `node engine/render.js <ep>` (en segundo plano).
 4. Borra los `prev_*.jpg`, luego `git add -A && git commit && git push origin main`. URL pública:
    `https://raw.githubusercontent.com/neurokalminfo-arch/fetbull-videos/main/episodes/<id>/final.mp4` (comprueba con curl que da 200).
 5. Programa en Metricool (`createScheduledPost`, `draft: false`, `autoPublish: true`, zona `Europe/Madrid`):
@@ -87,5 +88,6 @@ En `assets/product/` (solo fotos reales de FORGE, nunca generadas). Rota la foto
 ## Motor
 - `engine/tts.py`: voz (Pablo, masculina) con tiempos por carácter → `voice.mp3` + `timing.json`.
 - `engine/audio.py`: música original sintetizada por código + efectos (golpe inicial, whoosh entre escenas) + voz, con la música bajando cuando habla → `mix.wav`.
-- `engine/render.js`: dibuja `engine/template.html` fotograma a fotograma con Playwright y monta con ffmpeg (-14 LUFS) → `final.mp4`.
+- `engine/render.js`: sirve el repo por HTTP local, dibuja la plantilla de `script.json` (hoy `engine/hype3d.html`, WebGL por software) fotograma a fotograma con Playwright y monta con ffmpeg (-14 LUFS) → `final.mp4`.
+- `engine/vendor/`: Three.js r169 (licencia MIT en `THREE_LICENSE`). `engine/fonts/anton.typeface.json`: Anton convertida para el texto 3D.
 - Nunca subas claves a este repositorio (es público).
