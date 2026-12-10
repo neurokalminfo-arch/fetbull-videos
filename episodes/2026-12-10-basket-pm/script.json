@@ -1,0 +1,94 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: en la bandeja lo difícil no es subir sino bajar; en el partido after-work entras, anotas y caes con una pierna rígida y la rodilla hacia dentro; caer con los dos pies a la vez, rodillas dobladas hacia los dedos, cadera atrás y sin que suene el golpe; 10 saltos así (estilo hype 3D)",
+ "scenes": [
+  {
+   "say": "¿Sabías que en una bandeja lo difícil no es subir, sino bajar?",
+   "scene": "layup3d",
+   "hi": [
+    "bandeja",
+    "subir",
+    "bajar"
+   ]
+  },
+  {
+   "say": "Partido después del trabajo: entras, anotas… y caes con una pierna, rígida y con la rodilla hacia dentro.",
+   "scene": "landbad3d",
+   "hi": [
+    "trabajo",
+    "anotas",
+    "pierna",
+    "rígida",
+    "rodilla",
+    "dentro"
+   ]
+  },
+  {
+   "say": "Haz esto: cae con los dos pies a la vez, rodillas dobladas hacia los dedos y cadera atrás. Que no suene el golpe. Prueba diez saltos así.",
+   "scene": "landsoft3d",
+   "hi": [
+    "dos",
+    "pies",
+    "rodillas",
+    "dedos",
+    "cadera",
+    "golpe",
+    "diez"
+   ]
+  },
+  {
+   "say": "Para cada salto y cada caída, FORGE: placa de carbono que flexiona, talón amortiguado y soporte de arco. En nuestro perfil.",
+   "scene": "forge3d",
+   "hi": [
+    "FORGE",
+    "carbono",
+    "talón",
+    "arco",
+    "perfil"
+   ]
+  },
+  {
+   "say": "Guárdalo para tu próximo partido. ¿Tú caes con uno o con dos pies?",
+   "scene": "cta3d",
+   "hi": [
+    "Guárdalo",
+    "uno",
+    "dos",
+    "pies"
+   ],
+   "solo": true,
+   "k1": "Guárdalo",
+   "q": [
+    "¿UNO",
+    "O DOS PIES?"
+   ],
+   "qw": [
+    "uno",
+    "pies"
+   ],
+   "qx": [
+    430,
+    440
+   ],
+   "qs": 0.4,
+   "label": "GUÁRDALO PARA TU PRÓXIMO PARTIDO"
+  }
+ ],
+ "caption": "¿Sabías que en una bandeja lo difícil no es subir, sino bajar? 🏀 Partido después del trabajo: entras, anotas… y caes con una pierna, rígida y con la rodilla hacia dentro.\n\n👉 Cae con los dos pies a la vez\n👉 Rodillas dobladas, apuntando hacia los dedos\n👉 Cadera atrás… y que no suene el golpe\n\nPrueba 10 saltos así antes de jugar. Guárdalo para tu próximo partido. ¿Tú caes con uno o con dos pies? 👇",
+ "hashtags": [
+  "#baloncesto",
+  "#basket",
+  "#basketamateur",
+  "#bandeja",
+  "#consejosbaloncesto",
+  "#fetbull"
+ ],
+ "tiktok_title": "En la bandeja lo difícil es bajar",
+ "music": {
+  "bpm": 98,
+  "key": "D"
+ }
+}

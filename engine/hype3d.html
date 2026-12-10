@@ -133,6 +133,8 @@ function makePlayer(outline) {
     root.position.set(x, L * hh + .1 + lift, z); root.rotation.y = yaw; torso.rotation.z = -p.tor;
     for (const [l, h, k, f] of [[lb, p.hb, p.kb, p.fb], [lf, p.hf, p.kf, p.ff]]) { l.th.rotation.z = h; l.kn.rotation.z = -k; l.an.rotation.z = -f - (h - k); }
     ab.sh.rotation.z = p.sb + p.tor; ab.el.rotation.z = p.eb; af.sh.rotation.z = p.sf + p.tor; af.el.rotation.z = p.ef; head.rotation.z = look;
+    // p.vg (2026-12-10): rodillas hacia dentro (valgo), en radianes; 0 = rodillas alineadas con los pies
+    const vg = p.vg || 0; lf.th.rotation.x = vg; lf.kn.rotation.x = -2 * vg; lb.th.rotation.x = -vg; lb.kn.rotation.x = 2 * vg;
   };
   P.hands = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0), b = V(0, 0, 0); ab.hand.getWorldPosition(a); af.hand.getWorldPosition(b); return a.add(b).multiplyScalar(.5); };
   P.headPos = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0); head.getWorldPosition(a); return a; };
@@ -145,6 +147,9 @@ const POSE = {
   catch: { tor: R(10), hb: R(-14), kb: R(34), fb: R(4), hf: R(22), kf: R(40), ff: R(2), sb: R(150), eb: R(20), sf: R(160), ef: R(14) },
   box: { tor: R(28), hb: R(30), kb: R(64), fb: R(2), hf: R(44), kf: R(70), ff: R(2), sb: R(40), eb: R(70), sf: R(50), ef: R(70) },
   boxLow: { tor: R(30), hb: R(40), kb: R(84), fb: R(2), hf: R(54), kf: R(90), ff: R(2), sb: R(40), eb: R(70), sf: R(50), ef: R(70) },
+  // 2026-12-10: caída buena (dos pies, rodillas dobladas, cadera atrás) y caída rígida a una pierna
+  land: { tor: R(34), hb: R(44), kb: R(86), fb: R(2), hf: R(44), kf: R(86), ff: R(2), sb: R(46), eb: R(50), sf: R(56), ef: R(50) },
+  stiff: { tor: R(-6), hb: R(34), kb: R(84), fb: R(10), hf: R(4), kf: R(4), ff: 0, sb: R(85), eb: R(20), sf: R(70), ef: R(25) },
 };
 const ARMS_UP = { sb: R(150), eb: R(25), sf: R(170), ef: R(10) };
 function mix(a, b, x) { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k] ?? a[k], x); return o; }
@@ -396,6 +401,76 @@ const SCENES = {
     if (az > 0) hud(text3d('x10', LIME, .8), 6, 640, 560, az);
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 42 }); if (az > 0) label('10 VOLEAS ANTES DE JUGAR', 470, 1500, { a: az, size: 42 }); });
   },
+  // --- 2026-12-10 (baloncesto): GANCHO. Bandeja: cámara que persigue la carrera, cámara lenta orbitando en el aire mientras deja
+  // el balón en el aro, y la cámara cae con él hasta los pies en "bajar". Textos 3D BANDEJA → BAJAR.
+  layup3d(u, S) {
+    court.visible = true; mood('cold');
+    const A = 1.0, B = 2.9, s = slow(u, A, B, .15), T0 = .7, TJ = .9;
+    let x, lift = 0, p;
+    if (s < T0) { x = lerp(-3.4, .3, s / T0); p = { ...walk(s * 17), tor: R(18) }; }
+    else if (s < T0 + TJ) { const q = (s - T0) / TJ, air = Math.sin(Math.PI * q); x = lerp(.3, 1.3, q); lift = air * .95; p = mix(POSE.ready, { ...POSE.jump, hb: R(-20), kb: R(10), hf: R(60), kf: R(90) }, Math.min(1, air * 1.8)); }
+    else { const k = clamp((s - T0 - TJ) / .25); x = 1.3; p = mix(POSE.jump, POSE.ready, k); }
+    hero.set(p, x, .3, lift, 0, s > T0 ? R(25) : 0);
+    const hand = hero.hands().add(V(.05, .12, 0)), TR = T0 + .42; ball.visible = true;
+    if (s < TR) ball.position.copy(hand);
+    else if (s < TR + .18) { const k = (s - TR) / .18; ball.position.set(lerp(hand.x, RIM.x, k), lerp(hand.y, RIM.y + .1, k) + .5 * k * (1 - k), lerp(hand.z, 0, k)); }
+    else { const k = s - TR - .18; ball.position.set(RIM.x, Math.max(.15, RIM.y + .1 - 5 * k * k - .5 * k), 0); }
+    ball.rotation.set(s * 6, s * 4, 0);
+    const hp = V(x, 1 + lift, .3);
+    if (u < A) C(V(x - 2.4, .55, 4.2), V(x + 1.1, 1.3, 0), 40, R(5));
+    else if (u < B) { const e = ease((u - A) / (B - A)), a = lerp(R(-30), R(70), e); C(V(hp.x - 4.4 * Math.sin(a), hp.y - .5, .3 + 4.4 * Math.cos(a)), V(hp.x + .2, hp.y + .1, .3), lerp(42, 38, e), R(5)); }
+    else { const e = ease((u - B) / .6); const a = R(70); C(V(hp.x - 4.4 * Math.sin(a), lerp(hp.y - .5, .3, e), .3 + lerp(4.4, 4.0, e) * Math.cos(a)), V(hp.x + .2, lerp(hp.y + .1, .8, e), .3), 40, R(-5)); }
+    rimLight.intensity = 8 + (s > TR + .15 && s < TR + .45 ? 10 : 0);
+    const kb = S.at('bandeja'), ks = S.at('subir'), kj = S.at('bajar');
+    const ab = clamp((u - kb) / .25) * (1 - clamp((u - kj + .2) / .2)); if (ab > 0) hud(text3d('BANDEJA', '#f4f6f0', .25), 2.6, 640, 470, ab);
+    const aj = clamp((u - kj + .05) / .25); if (aj > 0) hud(text3d('BAJAR', LIME, .36), 2.6, 660, 470, aj);
+    const lr = clamp((u - kj) / .3); floorRing.visible = lr > 0; floorRing.material.color.set(LIME); floorRing.material.opacity = lr * (.7 + .3 * Math.sin(u * 9)); floorRing.position.set(1.3, .01, .3);
+    const as = clamp((u - ks + .1) / .25);
+    S.fx.push(() => { label('SUBIR: FÁCIL', 470, 1480, { a: as * (1 - .5 * lr), size: 40, bg: '#f4f6f0', s: 1 }); label('BAJAR: LO DIFÍCIL', 470, 1570, { a: lr, size: 46 }); });
+  },
+  // --- 2026-12-10 (baloncesto): después del trabajo entras, anotas y caes a una pierna, rígida; plano frontal bajo y la rodilla se va hacia dentro (rojo)
+  landbad3d(u, S) {
+    court.visible = true; mood('warm');
+    const ke = S.at('entras'), ka = S.at('anotas'), kc = S.at('caes'), kp = S.at('pierna'), kr = S.at('rígida'), kro = S.at('rodilla'), kd = S.at('dentro');
+    const tj = ke + .5, tl = kc;
+    let x = -4.8, lift = 0, p = { ...POSE.stand, tor: R(6), sb: R(-2), eb: R(10), sf: R(4), ef: R(10) };
+    if (u >= ke && u < tj) { const k = (u - ke) / (tj - ke); x = lerp(-4.8, -1.3, k); p = { ...walk(u * 17), tor: R(18) }; }
+    else if (u >= tj && u < tl) { const q = (u - tj) / (tl - tj), air = Math.sin(Math.PI * q); x = lerp(-1.3, -.3, q); lift = air * .9; p = mix(POSE.ready, { ...POSE.jump, hb: R(-20), kb: R(10), hf: R(60), kf: R(90) }, Math.min(1, air * 1.8)); if (q > .6) p = mix(p, POSE.stiff, (q - .6) / .4); }
+    else if (u >= tl) { x = -.3; const vg = R(20) * eout((u - kro + .1) / .5); p = { ...POSE.stiff, vg }; }
+    hero.set(p, x, 0, lift, 0, u >= tl ? R(15) : 0);
+    const hand = hero.hands().add(V(.05, .12, 0)), TR = tj + .5; ball.visible = u >= ke - .3;
+    if (u < TR) ball.position.copy(hand);
+    else if (u < TR + .3) { const k = (u - TR) / .3; ball.position.set(lerp(hand.x, RIM.x, k), lerp(hand.y, RIM.y + .1, k) + .4 * k * (1 - k), lerp(hand.z, 0, k)); }
+    else { const k = u - TR - .3; ball.position.set(RIM.x - .4 * Math.min(k, 1), Math.max(.15, RIM.y + .1 - 4.9 * k * k) + (k > .85 ? Math.abs(Math.sin((k - .85) * 6)) * .5 * Math.exp(-(k - .85) * 2) : 0), 0); }
+    ball.rotation.set(u * 6, u * 4, 0);
+    // impacto: anillo rojo bajo el pie y temblor de cámara
+    const ai = clamp((u - tl) / .2); floorRing.visible = ai > 0; floorRing.material.color.set(RED); floorRing.material.opacity = ai * (.6 + .3 * Math.sin(u * 10)); floorRing.position.set(-.3, .01, .11); floorRing.scale.setScalar(.7);
+    const sh = u > tl && u < tl + .3 ? (1 - (u - tl) / .3) * .06 : 0;
+    const [cp, cg, f] = keys(u, [[0, V(-6.6, 1.0, 4.2), V(-4.6, 1.1, 0), 40], [ke, V(-6.2, .9, 4.0), V(-4.4, 1.1, 0), 40], [tj, V(-3.0, .6, 4.4), V(-.6, 1.6, 0), 42], [tl - .15, V(-2.0, .6, 4.4), V(-.2, 1.3, 0), 42], [tl + .25, V(3.3, .7, 2.6), V(-.3, .85, .05), 40], [kro, V(2.9, .6, 2.2), V(-.3, .7, .05), 38], [S.dur + .5, V(2.5, .55, 1.8), V(-.3, .6, .05), 36]]);
+    cp.y += Math.sin(u * 70) * sh; C(cp, cg, f, R(-4));
+    const arg = clamp((u - kr + .05) / .25); if (arg > 0) hud(text3d('RÍGIDA', RED, .3), 3, 640, 470, arg);
+    const a0 = clamp(u / .3) * (1 - clamp((u - ke) / .3)), ap = clamp((u - kp + .1) / .3), ar = clamp((u - kro + .1) / .3);
+    S.fx.push(() => { big(['20:45'], 540, 640, 150, a0, '#ffe2c0'); label('CAES A UNA PIERNA', 470, 1480, { a: ap, size: 40, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('RODILLA HACIA DENTRO', 470, 1570, { a: ar, size: 44, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-10 (baloncesto): caer bien. Saltos en bucle: dos pies a la vez, rodillas hacia los dedos, cadera atrás, sin golpe; ×10
+  landsoft3d(u, S) {
+    court.visible = true; mood('lime');
+    const kc = S.at('cae'), kro = S.at('rodillas'), kca = S.at('cadera'), kq = S.at('que'), kg = S.at('golpe'), kpr = S.at('prueba'), kd = S.at('diez');
+    const L = 1.5, u0 = .35; let p = POSE.ready, lift = 0, q = -1;
+    if (u > u0) { q = ((u - u0) % L) / L; if (q < .4) { const air = Math.sin(Math.PI * q / .4); lift = air * .6; p = mix(POSE.ready, POSE.jump, Math.min(1, air * 1.6)); } else if (q < .52) p = mix(POSE.jump, POSE.land, eout((q - .4) / .12)); else if (q < .85) p = POSE.land; else p = mix(POSE.land, POSE.ready, ease((q - .85) / .15)); }
+    hero.set(p, .2, 0, lift, Math.PI, 0);
+    ball.visible = false;
+    const lr = q >= .4 && q < .75 ? 1 - (q - .4) / .35 : 0; floorRing.visible = lr > 0; floorRing.material.color.set(LIME); floorRing.material.opacity = lr; floorRing.position.set(.2, .01, 0); floorRing.scale.setScalar(1 + (1 - lr) * .8);
+    // cámara: 3/4 → frontal (rodillas) → lateral (cadera) → a ras de suelo (golpe) → general (×10)
+    const O = V(.2, 0, 0), ang = (a, r, h) => orbit(O, r, R(a), h);
+    const [cp, cg, f] = keys(u, [[0, ang(-40, 6.8, .9), V(.2, 1.1, 0), 40], [kro - .2, ang(-60, 6.4, .8), V(.2, 1.0, 0), 40], [kro + .4, ang(-90, 5.6, .55), V(.2, .9, 0), 40], [kca - .2, ang(-95, 5.4, .5), V(.2, .9, 0), 40], [kca + .4, ang(-5, 5.6, .7), V(.2, .95, 0), 40], [kq, ang(5, 5.6, .7), V(.2, .95, 0), 40], [kg, ang(-30, 4.8, .2), V(.2, .9, 0), 40], [kpr, ang(-40, 5.0, .25), V(.2, .95, 0), 40], [S.dur + .5, ang(-70, 7.4, 1.2), V(.2, 1.1, 0), 42]]);
+    C(cp, cg, f, R(4));
+    const steps = [[kc, kro, '1 · DOS PIES A LA VEZ'], [kro, kca, '2 · RODILLAS HACIA LOS DEDOS'], [kca, kq, '3 · CADERA ATRÁS'], [kq, kpr, 'SIN QUE SUENE'], [kpr, 99, '10 SALTOS ASÍ']];
+    const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
+    const ag = clamp((u - kg + .05) / .25) * (1 - clamp((u - kd + .2) / .2)); if (ag > 0) hud(text3d('¡SUAVE!', LIME, .28), 2.6, 650, 470, ag);
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .4), 3, 650, 470, ad);
+    S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
+  },
   // --- 2026-12-07: FORGE esquemática en 3D (nunca foto). Placa de carbono que flexiona, talón amortiguado, soporte de arco.
   forge3d(u, S) {
     studio.visible = true; mood('white'); FORGE.g.visible = true; key.intensity = 45;
@@ -428,15 +503,18 @@ const SCENES = {
       return;
     }
     court.visible = true; mood('lime');
-    rival.set({ ...POSE.ready, ...ARMS_UP }, -.4, .05, 0, 0, R(-15)); hero.set({ ...POSE.boxLow, ...ARMS_UP }, .3, .05, 0, 0, 0);
+    // 2026-12-10: baloncesto con textos configurables desde la escena del script.json (solo, label, k1, q, qw, qx, qs); sin ellos queda igual que el 2026-12-07
+    const X = S.s, Q = X.q || ['¿ARO', 'O RIVAL?'], QW = X.qw || ['aro', 'rival'], QX = X.qx || [330, 560];
+    if (X.solo) hero.set(POSE.land, .3, .05, 0, 0, 0);
+    else { rival.set({ ...POSE.ready, ...ARMS_UP }, -.4, .05, 0, 0, R(-15)); hero.set({ ...POSE.boxLow, ...ARMS_UP }, .3, .05, 0, 0, 0); }
     ball.visible = true; { const w = u * 5; ball.position.set(RIM.x + Math.cos(w) * .18, RIM.y + .18 + Math.abs(Math.sin(w * 1.3)) * .25, Math.sin(w) * .18); }
     const a = lerp(R(-70), R(-30), u / S.dur); C(orbit(V(.3, 0, 0), 6.4, a, 1.5), V(.5, 1.5, 0), 42, R(-4));
-    const k1 = S.at('Mándaselo'), ka = S.at('aro'), kr = S.at('rival');
+    const k1 = S.at(X.k1 || 'Mándaselo'), ka = S.at(QW[0]), kr = S.at(QW[1]);
     const a1 = clamp((u - ka + .1) / .25), a2 = clamp((u - kr + .1) / .25);
-    if (a1 > 0) hud(text3d('¿ARO', '#f4f6f0', .5), 6.2, 620, 330, a1);
-    if (a2 > 0) hud(text3d('O RIVAL?', LIME, .5), 6.2, 800, 560, a2);
+    if (a1 > 0) hud(text3d(Q[0], '#f4f6f0', X.qs || .5), 6.2, 620, QX[0], a1);
+    if (a2 > 0) hud(text3d(Q[1], LIME, X.qs || .5), 6.2, 800, QX[1], a2);
     const am = clamp((u - k1) / .3);
-    S.fx.push(() => { label('MÁNDASELO A TU COMPAÑERO', 470, 1480, { a: am, size: 40 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
+    S.fx.push(() => { label(X.label || 'MÁNDASELO A TU COMPAÑERO', 470, 1480, { a: am, size: 40 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
   },
 };
 
