@@ -401,6 +401,94 @@ const SCENES = {
     if (az > 0) hud(text3d('x10', LIME, .8), 6, 640, 560, az);
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 42 }); if (az > 0) label('10 VOLEAS ANTES DE JUGAR', 470, 1500, { a: az, size: 42 }); });
   },
+  // --- 2026-12-11 (pádel): GANCHO. Cámara lenta orbitando la pala del rival en el impacto, latigazo persiguiendo la bola
+  // que pasa junto al protagonista PLANTADO (pies quietos, de pie); reacciona tarde. Textos 3D TARDE → PLANTADO.
+  splithook3d(u, S) {
+    padel.visible = true; mood('cold');
+    const A = .3, B = 1.4, s = slow(u, A, B, .1), IMP = .35, FL = 1.0;
+    const rp = s < IMP - .15 ? VPOSE.ready : mix(VPOSE.ready, { ...VPOSE.swing, tor: R(14) }, clamp((s - IMP + .15) / .15));
+    rival.set(rp, 6.6, -.6, 0, Math.PI, 0); rival.racket.visible = true; racketGlow(rival, clamp(1 - Math.abs(s - IMP) / .2));
+    const rch = rival.racketHead();
+    const late = clamp((s - IMP - .85) / .4), HZ = .3 + .5 * ease(late);
+    hero.set(mix({ ...POSE.stand, tor: R(4), sf: R(24), ef: R(34) }, VPOSE.block, ease(late)), -3.2, HZ, 0, 0, R(-10) * late); hero.racket.visible = true;
+    const Bn = V(-.9, .07, 1.35), En = V(-5.4, .8, 2.0);
+    const ballAt = x => {
+      if (x < IMP) { const k = clamp(x / IMP); return V(lerp(8.6, rch.x - .08, k), lerp(2.3, rch.y, k), lerp(-.2, rch.z, k)); }
+      const k = clamp((x - IMP) / FL);
+      if (k < .6) { const q = k / .6; return V(lerp(rch.x, Bn.x, q), lerp(rch.y, Bn.y, q) + .35 * 4 * q * (1 - q), lerp(rch.z, Bn.z, q)); }
+      const q = (k - .6) / .4; return V(lerp(Bn.x, En.x, q), lerp(Bn.y, En.y, q) + .25 * 4 * q * (1 - q), lerp(Bn.z, En.z, q));
+    };
+    pball.visible = s < IMP + FL; pball.position.copy(ballAt(s));
+    // cámara: órbita lenta a la pala del rival → persigue la bola → lateral bajo del protagonista plantado
+    if (u < B) { const e = ease(u / B), a = lerp(R(200), R(260), e); C(V(rch.x + 1.7 * Math.cos(a), rch.y + .1, rch.z + 1.7 * Math.sin(a)), rch, lerp(38, 34, e), R(5)); }
+    else if (u < B + .85) { const b = ballAt(s), e = ease((u - B) / .85); C(b.clone().add(V(lerp(2.2, 2.8, e), lerp(.5, .6, e), lerp(-.5, -1.2, e))), V(-3.2, 1.0, .5), lerp(40, 44, e), R(-5)); }
+    else { const [p, g, f] = keys(u, [[B + .85, V(-.6, .55, -2.6), V(-3.2, 1.0, .5), 40], [S.dur + .5, V(-1.0, .45, -2.0), V(-3.2, .9, .5), 38]]); C(p, g, f, R(-4)); }
+    if (u > .8 && u < .92) S.fx.push(() => { o.fillStyle = `rgba(255,255,255,${(1 - (u - .8) / .12) * .85})`; o.fillRect(0, 0, W, H); });
+    const kt = S.at('tarde'), kl = S.at('lento'), kp = S.at('plantado'), kg = S.at('golpea');
+    const at = clamp((u - kt + .05) / .25) * (1 - clamp((u - kp + .15) / .15)), ap = clamp((u - kp + .05) / .25);
+    if (at > 0) hud(text3d('TARDE', '#f4f6f0', .26), 2.7, 640, 470, at);
+    if (ap > 0) hud(text3d('PLANTADO', RED, .21), 2.7, 640, 470, ap);
+    floorRing.visible = ap > 0; floorRing.material.color.set(RED); floorRing.material.opacity = ap * (.6 + .3 * Math.sin(u * 9)); floorRing.position.set(-3.2, .01, HZ); floorRing.scale.setScalar(.8);
+    const al = clamp((u - kl + .1) / .25), ag = clamp((u - kg + .05) / .25);
+    S.fx.push(() => { label('NO ERES LENTO', 470, 1480, { a: al * (1 - .4 * ag), size: 40, bg: '#f4f6f0', s: 1 }); label('CUANDO EL RIVAL GOLPEA', 470, 1570, { a: ag, size: 42, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-11 (pádel): después del trabajo, piernas cansadas: esperas con los pies quietos (plano a ras de suelo) y la bola pasa.
+  latefeet3d(u, S) {
+    padel.visible = true; mood('warm');
+    const ktr = S.at('trabajo'), kpi = S.at('piernas'), kpe = S.at('pies'), kq = S.at('quietos'), kb = S.at('bola'), kpa = S.at('pasado');
+    const tH = kb - .6, FL = .95, HX = -3.4;
+    const br = Math.sin(u * 4.2) * R(3), TIRED = { ...POSE.stand, tor: R(12) + br, hb: R(-2), kb: R(6), hf: R(2), kf: R(6), sb: R(-4), eb: R(14), sf: R(16), ef: R(26) };
+    const late = clamp((u - kpa + .1) / .45);
+    hero.set(mix(TIRED, VPOSE.block, ease(late)), HX, .3 - .45 * ease(late), 0, 0, R(8) * late); hero.racket.visible = true;
+    rival.set(u > tH - .2 ? mix(VPOSE.ready, { ...VPOSE.swing, tor: R(12) }, clamp(1 - Math.abs(u - tH) / .25)) : VPOSE.ready, 6.4, .6, 0, Math.PI, 0); rival.racket.visible = true;
+    const rch = rival.racketHead(), Bn = V(-1.3, .07, -1.25), En = V(-6.2, .9, -2.0);
+    pball.visible = u > tH - .4;
+    if (u < tH) pball.position.set(rch.x - .08, rch.y + (tH - u) * .8, rch.z);
+    else { const k = clamp((u - tH) / FL); if (k < .6) { const q = k / .6; pball.position.set(lerp(rch.x, Bn.x, q), lerp(rch.y, Bn.y, q) + .4 * 4 * q * (1 - q), lerp(rch.z, Bn.z, q)); } else { const q = (k - .6) / .4; pball.position.set(lerp(Bn.x, En.x, q), lerp(Bn.y, En.y, q) + .25 * 4 * q * (1 - q), lerp(Bn.z, En.z, q)); } }
+    // anillo rojo en los pies quietos
+    const aq = clamp((u - kpe + .1) / .3) * (1 - clamp((u - kb + .2) / .3)); floorRing.visible = aq > 0; floorRing.material.color.set(RED); floorRing.material.opacity = aq * (.6 + .3 * Math.sin(u * 9)); floorRing.position.set(HX, .01, .3); floorRing.scale.setScalar(.75);
+    // cámara: por detrás y alta → se acerca al cansado → a ras de suelo en los pies → se gira con la bola que pasa
+    const [cp, cg, f] = keys(u, [[0, V(-8.0, 1.9, 2.8), V(-1, 1.1, 0), 40], [kpi, V(-5.6, 1.3, 2.6), V(HX, 1.1, .3), 40], [kpe - .25, V(-2.3, .32, 1.5), V(HX, .22, .3), 38], [kq + .45, V(-2.2, .3, 1.3), V(HX, .2, .3), 34], [tH, V(-6.4, 1.1, 2.0), V(-.5, .9, -.6), 42], [S.dur + .5, V(-6.6, 1.2, 1.0), V(-4.0, .8, -1.6), 44]]);
+    C(cp, cg, f, R(-4));
+    const apa = clamp((u - kpa + .05) / .25); if (apa > 0) hud(text3d('¡YA PASÓ!', RED, .3), 3.2, 640, 470, apa);
+    const a0 = clamp(u / .25) * (1 - clamp((u - ktr - .4) / .3)), ap = clamp((u - kpi + .1) / .3), aqq = clamp((u - kq + .05) / .3);
+    S.fx.push(() => { big(['20:40'], 540, 640, 150, a0, '#ffe2c0'); label('PIERNAS CANSADAS', 470, 1480, { a: ap, size: 40, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('PIES QUIETOS', 470, 1570, { a: aqq, size: 46, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-11 (pádel): split step en bucle. Cuando el rival golpea: saltito pequeño, cae con los pies separados y sale hacia la bola. ×10
+  splitstep3d(u, S) {
+    padel.visible = true; mood('lime');
+    const kg = S.at('golpea'), ks = S.at('saltito'), kc = S.at('Cae'), kse = S.at('separados'), ksa = S.at('sal'), kd = S.at('Diez');
+    const L = 1.6, HIT = .2, t0 = kg - HIT, HX = -3.0;
+    const SPLIT = { ...VPOSE.ready, tor: R(16), hb: R(-28), kb: R(44), hf: R(32), kf: R(48) };
+    const n = u > t0 ? Math.floor((u - t0) / L) : -1, q = u > t0 ? (u - t0) % L : -1, side = n % 2 ? -1 : 1;
+    let p = VPOSE.ready, lift = 0, z = .3;
+    if (q >= 0) {
+      if (q < HIT) p = VPOSE.ready;
+      else if (q < HIT + .24) { const a = Math.sin(Math.PI * (q - HIT) / .24); lift = a * .14; p = mix(VPOSE.ready, { ...POSE.stand, tor: R(8), sb: R(40), eb: R(70), sf: R(55), ef: R(55) }, a); }
+      else if (q < HIT + .4) p = mix(VPOSE.ready, SPLIT, eout((q - HIT - .24) / .16));
+      else if (q < 1.15) { const k = ease((q - HIT - .4) / (1.15 - HIT - .4)); p = mix(SPLIT, VPOSE.block, k); z = .3 + side * .5 * k; }
+      else { const k = ease((q - 1.15) / (L - 1.15)); p = mix(VPOSE.block, VPOSE.ready, k); z = .3 + side * .5 * (1 - k); }
+    }
+    hero.set(p, HX, z, lift, 0, R(-6)); hero.racket.visible = true;
+    const bump = q < 0 ? 0 : clamp(1 - Math.abs(q - HIT) / .2);
+    rival.set(mix(VPOSE.ready, { ...VPOSE.swing, tor: R(12) }, bump), 6.0, -.4, 0, Math.PI, 0); rival.racket.visible = true; racketGlow(rival, bump);
+    const rch = rival.racketHead(), hrh = hero.racketHead();
+    racketGlow(hero, q < 0 ? 0 : clamp(1 - Math.abs(q - 1.0) / .25) * .9);
+    pball.visible = q >= 0 && n < 5;
+    if (q >= 0 && q < HIT) pball.position.set(rch.x - .1, rch.y, rch.z);
+    else if (q >= HIT && q < 1.0) { const k = (q - HIT) / .8; pball.position.set(lerp(rch.x, hrh.x + .1, k), lerp(rch.y, hrh.y, k) + .5 * 4 * k * (1 - k), lerp(rch.z, hrh.z, k)); }
+    else if (q >= 1.0) { const k = (q - 1.0) / (L - 1.0); pball.position.set(lerp(hrh.x, rch.x, k), lerp(hrh.y, rch.y, k) + .6 * 4 * k * (1 - k), lerp(hrh.z, rch.z, k)); }
+    // anillo lima que se abre en cada caída del saltito
+    const lr = q >= HIT + .22 && q < HIT + .6 ? 1 - (q - HIT - .22) / .38 : 0; floorRing.visible = lr > 0; floorRing.material.color.set(LIME); floorRing.material.opacity = lr; floorRing.position.set(HX, .01, z); floorRing.scale.setScalar(.8 + (1 - lr) * .9);
+    // cámara: tras el hombro viendo golpear al rival → a ras de suelo (saltito) → frontal baja (pies separados) → lateral amplia (sal) → por detrás (×10)
+    const [cp, cg, f] = keys(u, [[0, V(-6.4, 1.5, 1.8), V(3, 1.0, -.4), 40], [ks - .2, V(-6.0, 1.4, 1.6), V(2, 1.0, -.3), 40], [ks + .3, V(-1.6, .35, 5.6), V(HX, .6, .3), 40], [kse - .3, V(-1.5, .38, 5.3), V(HX, .6, .3), 38], [kse + .2, V(-.6, 1.0, 6.2), V(HX, .85, .4), 40], [ksa - .1, V(-.7, 1.0, 6.0), V(HX, .85, .4), 40], [ksa + .4, V(-2.6, 1.5, 6.4), V(-2.6, .8, 0), 48], [kd - .1, V(-2.4, 1.5, 6.2), V(-2.4, .8, 0), 48], [kd + .5, V(-7.2, 1.6, 2.2), V(2, 1.0, -.4), 42], [S.dur + .5, V(-7.6, 1.7, 2.6), V(2, 1.0, -.4), 42]]);
+    C(cp, cg, f, R(4));
+    const asl = clamp((u - ks + .05) / .25) * (1 - clamp((u - kc + .15) / .2)); if (asl > 0) hud(text3d('SALTITO', LIME, .3), 3, 640, 470, asl);
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .4), 3, 650, 470, ad);
+    const steps = [[kg, ks, '1 · CUANDO EL RIVAL GOLPEA'], [ks, kc, '2 · SALTITO PEQUEÑO'], [kc, ksa, '3 · PIES SEPARADOS'], [ksa, kd, '4 · SAL HACIA LA BOLA'], [kd, 99, '10 EN EL PELOTEO']];
+    const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
+    S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
+  },
   // --- 2026-12-10 (baloncesto): GANCHO. Bandeja: cámara que persigue la carrera, cámara lenta orbitando en el aire mientras deja
   // el balón en el aro, y la cámara cae con él hasta los pies en "bajar". Textos 3D BANDEJA → BAJAR.
   layup3d(u, S) {
@@ -497,8 +585,10 @@ const SCENES = {
       rival.set(VPOSE.ready, 5.8, -.7, 0, Math.PI, 0); rival.racket.visible = true;
       const a = lerp(R(-75), R(-35), u / S.dur); C(orbit(V(-1.9, 0, .3), 5.6, a, 1.3), V(-1.2, 1.3, .2), 42, R(-4));
       const a1 = clamp((u - S.at(CT.w1) + .1) / .25), a2 = clamp((u - S.at(CT.w2) + .1) / .25), am = clamp((u - S.at(CT.k1)) / .3);
-      if (a1 > 0) hud(text3d(CT.q1, '#f4f6f0', .4), 6.2, 600, 470, a1);
-      if (a2 > 0) hud(text3d(CT.q2, LIME, .4), 6.2, 760, 470, a2);
+      // 2026-12-11: CT.d / CT.s opcionales (distancia y tamaño del texto) para que el jugador no lo tape; sin ellos, como siempre
+      const QD = CT.d || 6.2, QS = CT.s || .4;
+      if (a1 > 0) hud(text3d(CT.q1, '#f4f6f0', QS), QD, 600, 470, a1);
+      if (a2 > 0) hud(text3d(CT.q2, LIME, QS), QD, 760, 470, a2);
       S.fx.push(() => { label(CT.label, 470, 1480, { a: am, size: 38 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
       return;
     }

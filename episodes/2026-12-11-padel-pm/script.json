@@ -1,0 +1,19 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: llegas tarde a las bolas no por lento sino porque estás plantado cuando el rival golpea; en el partido after-work, con las piernas cansadas, esperas con los pies quietos y la bola ya ha pasado; split step: saltito pequeño justo cuando golpea el rival, caer con los pies separados y salir hacia la bola; 10 en el peloteo (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Llegas tarde a todas las bolas? No eres lento: estás plantado cuando el rival golpea.", "scene": "splithook3d", "hi": ["tarde", "lento", "plantado", "golpea"]},
+  {"say": "Partido después del trabajo, piernas cansadas: esperas con los pies quietos y la bola ya ha pasado.", "scene": "latefeet3d", "hi": ["trabajo", "cansadas", "quietos", "pasado"]},
+  {"say": "Haz esto: cuando el rival golpea, un saltito pequeño. Cae con los pies separados y sal hacia la bola. Diez en el peloteo.", "scene": "splitstep3d", "hi": ["golpea", "saltito", "separados", "sal", "Diez"]},
+  {"say": "Todo empieza en el apoyo. FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "hi": ["apoyo", "FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Mándaselo a tu compañero de pádel. ¿Tú esperas plantado o saltas?", "scene": "cta3d", "hi": ["Mándaselo", "compañero", "plantado", "saltas"],
+   "cta": {"court": "padel", "label": "MÁNDASELO A TU COMPAÑERO", "k1": "Mándaselo", "w1": "plantado", "q1": "¿PLANTADO", "w2": "saltas", "q2": "O SALTAS?", "d": 3.0, "s": 0.19}}
+ ],
+ "caption": "¿Llegas tarde a todas las bolas? 🎾 No eres lento: estás plantado cuando el rival golpea. Partido después del trabajo, piernas cansadas… esperas con los pies quietos y la bola ya ha pasado.\n\n👉 Justo cuando el rival golpea, un saltito pequeño\n👉 Cae con los pies separados\n👉 Y sal hacia la bola\n\nPrueba 10 en el peloteo. Mándaselo a tu compañero de pádel. ¿Tú esperas plantado o saltas? 👇",
+ "hashtags": ["#padel", "#pádel", "#padelamateur", "#splitstep", "#consejospadel", "#fetbull"],
+ "tiktok_title": "No eres lento: estás plantado",
+ "music": {"bpm": 104, "key": "E"}
+}
