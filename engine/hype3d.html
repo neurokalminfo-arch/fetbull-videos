@@ -135,6 +135,8 @@ function makePlayer(outline) {
     ab.sh.rotation.z = p.sb + p.tor; ab.el.rotation.z = p.eb; af.sh.rotation.z = p.sf + p.tor; af.el.rotation.z = p.ef; head.rotation.z = look;
     // p.vg (2026-12-10): rodillas hacia dentro (valgo), en radianes; 0 = rodillas alineadas con los pies
     const vg = p.vg || 0; lf.th.rotation.x = vg; lf.kn.rotation.x = -2 * vg; lb.th.rotation.x = -vg; lb.kn.rotation.x = 2 * vg;
+    // p.ab (2026-12-12): separación de pies (abducción) en radianes; negativo = piernas cruzadas
+    const sp = p.ab || 0; if (sp) { lf.th.rotation.x -= sp; lb.th.rotation.x += sp; root.position.y -= L * hh * (1 - Math.cos(sp)); }
   };
   P.hands = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0), b = V(0, 0, 0); ab.hand.getWorldPosition(a); af.hand.getWorldPosition(b); return a.add(b).multiplyScalar(.5); };
   P.headPos = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0); head.getWorldPosition(a); return a; };
@@ -151,6 +153,10 @@ const POSE = {
   land: { tor: R(34), hb: R(44), kb: R(86), fb: R(2), hf: R(44), kf: R(86), ff: R(2), sb: R(46), eb: R(50), sf: R(56), ef: R(50) },
   stiff: { tor: R(-6), hb: R(34), kb: R(84), fb: R(10), hf: R(4), kf: R(4), ff: 0, sb: R(85), eb: R(20), sf: R(70), ef: R(25) },
 };
+// 2026-12-12: defensa (pies más abiertos que los hombros, cadera baja, brazos abiertos) y pies cruzados
+POSE.def = { tor: R(22), hb: R(30), kb: R(64), fb: R(2), hf: R(30), kf: R(64), ff: R(2), sb: R(70), eb: R(30), sf: R(80), ef: R(30), ab: R(18), vg: 0 };
+POSE.defLow = { ...POSE.def, tor: R(26), hb: R(42), kb: R(86), hf: R(42), kf: R(86) };
+POSE.cross = { ...POSE.def, tor: R(8), hb: R(14), kb: R(30), hf: R(14), kf: R(30), sb: R(40), eb: R(50), sf: R(110), ef: R(30), ab: R(-15) };
 const ARMS_UP = { sb: R(150), eb: R(25), sf: R(170), ef: R(10) };
 function mix(a, b, x) { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k] ?? a[k], x); return o; }
 function walk(ph) { const sw = Math.sin(ph); return { tor: R(14), hb: R(30) * -sw, kb: R(14 + 50 * Math.max(0, Math.sin(ph + 1.2))), fb: 0, hf: R(30) * sw, kf: R(14 + 50 * Math.max(0, Math.sin(ph + Math.PI + 1.2))), ff: 0, sb: R(34) * sw, eb: R(60), sf: R(34) * -sw, ef: R(60) }; }
@@ -556,6 +562,76 @@ const SCENES = {
     const steps = [[kc, kro, '1 · DOS PIES A LA VEZ'], [kro, kca, '2 · RODILLAS HACIA LOS DEDOS'], [kca, kq, '3 · CADERA ATRÁS'], [kq, kpr, 'SIN QUE SUENE'], [kpr, 99, '10 SALTOS ASÍ']];
     const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
     const ag = clamp((u - kg + .05) / .25) * (1 - clamp((u - kd + .2) / .2)); if (ag > 0) hud(text3d('¡SUAVE!', LIME, .28), 2.6, 650, 470, ag);
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .4), 3, 650, 470, ad);
+    S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
+  },
+  // --- 2026-12-12 (baloncesto): GANCHO de defensa. Cámara que persigue al rival botando hacia ti; amago y cámara lenta orbitando
+  // a ras de suelo los pies del protagonista, que se CRUZAN; el rival se va por el otro lado. Textos 3D TE SUPERA → CRUZAS.
+  crosshook3d(u, S) {
+    court.visible = true; mood('cold');
+    const F0 = .9, F1 = 2.4, s = slow(u, F0, F1, .25);
+    let rx, rz = 0, rp;
+    if (s < F0) { rx = lerp(-3.0, -.75, s / F0); rp = { ...walk(s * 15), tor: R(20) }; }
+    else if (s < 1.27) { const k = eout((s - F0) / .37); rx = -.75; rz = .45 * k; rp = mix(POSE.ready, { ...POSE.ready, tor: R(26) }, k); }
+    else { const k = clamp((s - 1.27) / .9); rx = lerp(-.75, 2.0, ease(k)); rz = lerp(.45, -.85, eout(k * 1.4)); rp = k < 1 ? { ...walk(s * 16), tor: R(22) } : POSE.ready; }
+    rival.set(rp, rx, rz, 0, 0, 0);
+    const rh = rival.hands(); ball.visible = true; ball.position.set(rh.x + .15, .15 + Math.abs(Math.sin(s * 9)) * Math.max(.1, rh.y - .25), rh.z + .1); ball.rotation.set(s * 6, s * 5, 0);
+    // protagonista: defensa → sigue el amago cruzando los pies → intenta descruzar tarde
+    let hp = POSE.def, hz = 0, yaw = Math.PI;
+    if (s >= F0) { const k = clamp((s - F0 - .05) / .3); hp = mix(POSE.def, POSE.cross, eout(k)); hz = .38 * eout(k); }
+    if (s > 1.9) { const k = clamp((s - 1.9) / .7); hp = mix(POSE.cross, { ...POSE.def, tor: R(4) }, ease(k)); hz = lerp(.38, .15, k); yaw = Math.PI + R(-50) * ease(k); }
+    hero.set(hp, .5, hz, 0, yaw, 0);
+    const cr = s >= F0 + .1 && s < 2.3; floorRing.visible = cr; floorRing.material.color.set(RED); floorRing.material.opacity = .55 + .3 * Math.sin(u * 9); floorRing.position.set(.5, .01, hz); floorRing.scale.setScalar(.8);
+    // cámara: persecución baja → órbita congelada a ras de suelo en los pies → plano general bajo
+    if (u < F0) { C(V(rx - 2.0, .55, 2.6 - u * .6), V(rx + 1.4, 1.05, 0), 40, R(5)); }
+    else if (u < F1) { const e = ease((u - F0) / (F1 - F0)), a = lerp(R(55), R(120), e); C(orbit(V(.5, 0, hz), lerp(2.6, 2.2, e), a, .32), V(.5, lerp(.6, .45, e), hz), 40, R(5)); }
+    else { const [cp, cg, f] = keys(u, [[F1, V(-2.8, .55, 3.6), V(.8, 1.1, -.2), 42], [S.dur + .5, V(-3.3, .6, 4.2), V(1.0, 1.2, -.3), 42]]); C(cp, cg, f, R(-5)); }
+    const ks = S.at('supera'), kn = S.at('No'), kc = S.at('cruzas'), kr = S.at('rápido');
+    const a0 = clamp((u - ks + .35) / .2) * (1 - clamp((u - kn + .1) / .2)); if (a0 > 0) hud(text3d('TE SUPERA', RED, .13), 1.7, 640, 470, a0);
+    const ac = clamp((u - kc + .05) / .25); if (ac > 0) hud(text3d('CRUZAS', RED, .16), 1.7, 650, 470, ac);
+    const ar = clamp((u - kr + .1) / .3);
+    S.fx.push(() => { label('NO ES MÁS RÁPIDO', 470, 1480, { a: ar * (1 - .45 * ac), size: 38, bg: '#f4f6f0', s: 1 }); label('CRUZAS LOS PIES', 470, 1570, { a: ac, size: 46, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-12 (baloncesto): después del trabajo, el amago. Cámara a ras de suelo frente a los pies: se cruzan, intenta descruzarlos
+  // y el rival ya se ha ido por el otro lado. Rótulos TE AMAGA / PIES CRUZADOS, texto 3D ¡SE HA IDO!
+  crossbad3d(u, S) {
+    court.visible = true; mood('warm');
+    const ka = S.at('amaga'), kc = S.at('cruzas'), kd = S.at('descruzas'), ki = S.at('ido');
+    let rx = -1.25, rz = 0, rp = { ...POSE.ready, tor: R(20) };
+    if (u >= ka) rz = .5 * Math.sin(Math.PI * clamp((u - ka) / .7));
+    const t0 = kc + .25; if (u >= t0) { const k = clamp((u - t0) / 1.1); rx = lerp(-1.25, 2.6, ease(k)); rz = lerp(0, -.9, eout(k * 1.5)); rp = k < 1 ? { ...walk(u * 16), tor: R(22) } : POSE.ready; }
+    rival.set(rp, rx, rz, 0, 0, 0);
+    const rh = rival.hands(); ball.visible = true; ball.position.set(rh.x + .15, .15 + Math.abs(Math.sin(u * 9)) * Math.max(.1, rh.y - .25), rh.z + .1); ball.rotation.set(u * 6, u * 5, 0);
+    let hp = POSE.def, hz = 0, yaw = Math.PI;
+    if (u >= kc - .1) { const k = eout((u - kc + .1) / .4); hp = mix(POSE.def, POSE.cross, k); hz = .4 * k; }
+    if (u >= kd) { const k = clamp((u - kd) / .8); hp = mix(POSE.cross, { ...POSE.def, tor: R(2), ab: R(8) }, ease(k)); hz = .4 - .15 * k; yaw = Math.PI + R(-60) * ease(clamp((u - ki + .4) / .6)); }
+    hero.set(hp, .5, hz, Math.max(0, Math.sin(Math.PI * clamp((u - kd) / .35))) * .04, yaw, 0);
+    const cr = u >= kc && u < kd + .5; floorRing.visible = cr; floorRing.material.color.set(RED); floorRing.material.opacity = .6 + .3 * Math.sin(u * 10); floorRing.position.set(.5, .01, hz); floorRing.scale.setScalar(.75);
+    const [cp, cg, f] = keys(u, [[0, V(-1.6, 1.3, 4.8), V(-.3, 1.1, 0), 42], [ka - .1, V(-1.9, 1.0, 4.2), V(-.2, .9, 0), 42], [kc - .05, V(-2.3, .35, 2.6), V(.5, .45, .2), 40], [kd, V(-2.0, .32, 2.3), V(.5, .42, .3), 38], [ki - .2, V(-2.4, .6, 3.8), V(.9, .9, -.3), 42], [S.dur + .5, V(-2.9, .65, 4.3), V(1.2, 1.0, -.4), 42]]);
+    C(cp, cg, f, R(-4));
+    const ai = clamp((u - ki + .1) / .25); if (ai > 0) hud(text3d('¡SE HA IDO!', RED, .32), 3.6, 640, 470, ai);
+    const a0 = clamp(u / .3) * (1 - clamp((u - ka + .2) / .3)), aa = clamp((u - ka + .1) / .3), ac = clamp((u - kc + .05) / .3);
+    S.fx.push(() => { big(['20:45'], 540, 640, 150, a0, '#ffe2c0'); label('TE AMAGA', 470, 1480, { a: aa, size: 40, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('PIES CRUZADOS', 470, 1570, { a: ac, size: 46, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-12 (baloncesto): defender bien. Pies más abiertos que los hombros, cadera baja y desplazamiento lateral en bucle
+  // sin juntar los pies, siempre delante del rival que bota; ×10
+  slide3d(u, S) {
+    court.visible = true; mood('lime');
+    const kpi = S.at('pies'), kc = S.at('cadera'), kp = S.at('pasos'), kj = S.at('juntarlos'), kpr = S.at('Prueba'), kd = S.at('diez');
+    let p = mix({ ...POSE.stand, ab: 0, vg: 0 }, POSE.def, eout((u - kpi + .1) / .4));
+    if (u > kc - .1) p = mix(p, POSE.defLow, eout((u - kc + .1) / .4));
+    let hz = 0;
+    if (u > kp) { const t = u - kp, ph = t * 7.2; hz = .9 * Math.sin(t * 1.5); p = { ...p, ab: R(14) + R(10) * Math.abs(Math.sin(ph)) }; }
+    hero.set(p, .5, hz, u > kp ? Math.abs(Math.sin((u - kp) * 7.2)) * .02 : 0, Math.PI, 0);
+    const rz = u > kp ? .9 * Math.sin((u - kp) * 1.5 + .25) : 0;
+    rival.set({ ...walk(u * 9), tor: R(18) }, -1.5, rz, 0, 0, 0);
+    const rh = rival.hands(); ball.visible = true; ball.position.set(rh.x + .15, .15 + Math.abs(Math.sin(u * 8)) * Math.max(.1, rh.y - .25), rh.z + .1); ball.rotation.set(u * 6, u * 5, 0);
+    floorRing.visible = u > kpi; floorRing.material.color.set(LIME); floorRing.material.opacity = .45 + .25 * Math.sin(u * 8); floorRing.position.set(.5, .01, hz); floorRing.scale.set(1.15, 1, 1.15);
+    const [cp, cg, f] = keys(u, [[0, V(-3.4, .8, 1.6), V(.5, .95, 0), 40], [kc - .2, V(-3.0, .7, 1.2), V(.5, .85, 0), 40], [kc + .4, V(1.0, .8, 5.4), V(.4, .8, 0), 40], [kp + .6, V(1.1, .75, 5.6), V(.4, .75, 0), 40], [kj - .1, V(1.9, .3, 3.2), V(.4, .45, 0), 40], [kpr, V(1.8, .32, 3.4), V(.4, .5, 0), 40], [S.dur + .5, V(-3.6, 1.4, 4.4), V(.2, .85, 0), 42]]);
+    C(cp, cg, f, R(4));
+    const steps = [[kpi, kc, '1 · PIES ABIERTOS'], [kc, kp, '2 · CADERA BAJA'], [kp, kj, '3 · PASOS CORTOS DE LADO'], [kj, kpr, 'SIN JUNTARLOS NUNCA'], [kpr, 99, '10 DE LADO A LADO']];
+    const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
+    const aj = clamp((u - kj + .05) / .25) * (1 - clamp((u - kd + .2) / .2)); if (aj > 0) hud(text3d('¡DESLIZA!', LIME, .3), 3, 650, 470, aj);
     const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .4), 3, 650, 470, ad);
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
   },

@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: en defensa te supera siempre el mismo rival no porque sea más rápido sino porque cruzas los pies; en el partido after-work te amaga, cruzas las piernas y mientras las descruzas ya se ha ido; defender con pies más abiertos que los hombros, cadera baja y pasos cortos de lado sin juntarlos nunca; 10 desplazamientos de lado a lado (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Te supera siempre el mismo rival en defensa? No es más rápido: es que cruzas los pies.", "scene": "crosshook3d", "hi": ["supera", "defensa", "rápido", "cruzas", "pies"]},
+  {"say": "Partido después del trabajo: te amaga, cruzas las piernas y, mientras las descruzas, ya se ha ido.", "scene": "crossbad3d", "hi": ["trabajo", "amaga", "cruzas", "piernas", "ido"]},
+  {"say": "Defiende así: pies más abiertos que los hombros, cadera baja y pasos cortos de lado, sin juntarlos nunca. Prueba diez de lado a lado.", "scene": "slide3d", "hi": ["abiertos", "hombros", "cadera", "baja", "cortos", "juntarlos", "diez"]},
+  {"say": "Para cada cambio de dirección, FORGE: soporte de arco, placa de carbono y talón amortiguado. En nuestro perfil.", "scene": "forge3d", "hi": ["dirección", "FORGE", "arco", "carbono", "talón", "perfil"]},
+  {"say": "Mándaselo a tu compañero. ¿Tú cruzas los pies o deslizas?", "scene": "cta3d", "hi": ["Mándaselo", "cruzas", "deslizas"], "solo": true, "k1": "Mándaselo", "q": ["¿CRUZAS", "O DESLIZAS?"], "qw": ["cruzas", "deslizas"], "qx": [430, 450], "qs": 0.4, "label": "MÁNDASELO A TU COMPAÑERO"}
+ ],
+ "caption": "¿Te supera siempre el mismo rival en defensa? 🏀 No es más rápido que tú: es que cruzas los pies. Partido después del trabajo: te amaga, cruzas las piernas… y mientras las descruzas, ya se ha ido.\n\n👉 Pies más abiertos que los hombros\n👉 Cadera baja\n👉 Pasos cortos de lado, sin juntar ni cruzar los pies\n\nPrueba 10 desplazamientos de lado a lado antes de jugar. Mándaselo a tu compañero. ¿Tú cruzas los pies o deslizas? 👇",
+ "hashtags": ["#baloncesto", "#basket", "#basketamateur", "#defensa", "#consejosbaloncesto", "#fetbull"],
+ "tiktok_title": "En defensa, no cruces los pies",
+ "music": {"bpm": 104, "key": "F"}
+}
