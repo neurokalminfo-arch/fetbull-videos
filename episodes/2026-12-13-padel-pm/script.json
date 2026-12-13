@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: las bolas bajas acaban en la red no por la pala sino porque te agachas doblando la espalda; en el partido after-work, con las piernas cansadas, doblas la cintura, la pala cae y la bola se queda en la red; bajar con las piernas: pies separados, rodillas dobladas, espalda recta y pala por debajo de la bola; 10 en el peloteo (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Tus bolas bajas acaban siempre en la red? No es la pala: es que te agachas con la espalda.", "scene": "lowhook3d", "hi": ["bajas", "red", "pala", "agachas", "espalda"]},
+  {"say": "Partido después del trabajo, piernas cansadas: doblas la cintura, la pala cae y la bola se queda en la red.", "scene": "backbend3d", "hi": ["trabajo", "cansadas", "cintura", "cae", "red"]},
+  {"say": "Baja con las piernas: pies separados, rodillas dobladas, espalda recta y pala por debajo de la bola. Diez en el peloteo.", "scene": "kneebend3d", "hi": ["piernas", "separados", "rodillas", "recta", "debajo", "Diez"]},
+  {"say": "Para bajar y subir todo el partido, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "hi": ["FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Guárdalo para tu próximo partido. ¿Tú bajas con la espalda o con las piernas?", "scene": "cta3d", "hi": ["Guárdalo", "espalda", "piernas"], "cta": {"court": "padel", "label": "GUÁRDALO PARA TU PRÓXIMO PARTIDO", "k1": "Guárdalo", "w1": "espalda", "q1": "¿ESPALDA", "w2": "piernas", "q2": "O PIERNAS?", "d": 3.0, "s": 0.19}}
+ ],
+ "caption": "¿Tus bolas bajas acaban siempre en la red? 🎾 No es la pala: es que te agachas con la espalda. Partido después del trabajo, piernas cansadas… doblas la cintura, la pala cae y la bola se queda en la red.\n\n👉 Pies separados\n👉 Rodillas dobladas y espalda recta\n👉 Pala por debajo de la bola\n\nPrueba 10 en el peloteo. Guárdalo para tu próximo partido. ¿Tú bajas con la espalda o con las piernas? 👇",
+ "hashtags": ["#padel", "#pádel", "#padelamateur", "#consejospadel", "#tecnicapadel", "#fetbull"],
+ "tiktok_title": "Bola baja: con las piernas, no la espalda",
+ "music": {"bpm": 98, "key": "D"}
+}
