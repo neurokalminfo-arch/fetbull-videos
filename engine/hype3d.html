@@ -102,6 +102,23 @@ const rejaHit = reg(new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.
   const reja = new THREE.MeshBasicMaterial({ color: '#56606c', wireframe: true, transparent: true, opacity: .28 });
   for (const z of [-5, 5]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 3, 48, 9), reja); m.position.set(0, 1.5, z); padel.add(m); cbox(16, .05, .05, M.frame, 0, 3, z, padel); for (const x of [-4, 0, 4]) cbox(.06, 3, .06, M.frame, x, 1.5, z, padel); }
 }
+// ---------- pista de ATLETISMO / running (2026-12-14). Recta larga en x (de -60 a 60), calles de 1,22 m: el corredor va por la calle
+// central (z = 0, líneas en z = ±0,61, ±1,83, ±3,05) hacia +x. Marcas transversales cada metro en las líneas (dan sensación de velocidad),
+// bordillo interior en z = -4,3 y farolas cada 12 m en z = -6,5. Misma estética: suelo negro brillante, líneas tenues.
+// followLights(x) lleva los focos con el corredor (render() los devuelve a su sitio en cada fotograma).
+const track = reg(new THREE.Group()); scene.add(track);
+{
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), M.floor); f.rotation.x = -Math.PI / 2; track.add(f);
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d'), Z = 9.2, pz = z => (z + Z / 2) / Z * 1024, px = m => m / 8 * 1024;
+  x.clearRect(0, 0, 1024, 1024); x.fillStyle = '#fff';
+  for (const z of [-3.05, -1.83, -.61, .61, 1.83, 3.05, 4.27]) { x.fillRect(0, pz(z) - 3, 1024, 6); for (let m = 0; m < 8; m++) x.fillRect(px(m) - 2, pz(z) - 14, 4, 28); }
+  x.globalAlpha = .45; x.fillRect(0, pz(-3.05), 5, pz(4.27) - pz(-3.05));
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(140 / 8, 1); t.anisotropy = 8;
+  const lines = new THREE.Mesh(new THREE.PlaneGeometry(140, Z), new THREE.MeshBasicMaterial({ map: t, color: '#4a5566', transparent: true, depthWrite: false })); lines.rotation.x = -Math.PI / 2; lines.position.y = .004; track.add(lines);
+  cbox(140, .07, .14, M.body, 0, .035, -4.32, track);
+  const lamp = new THREE.MeshBasicMaterial({ color: '#e8f0ff' });
+  for (let xx = -60; xx <= 60; xx += 12) { cbox(.1, 6, .1, M.frame, xx, 3, -6.5, track); cbox(.08, .08, .9, M.frame, xx, 6, -6.1, track); cbox(.5, .06, .28, lamp, xx, 5.95, -5.7, track); }
+}
 // focos (conos de luz)
 const cones = [];
 for (const [x, z] of [[-1, 0], [2, .2]]) { const g = new THREE.ConeGeometry(2.4, 12, 32, 1, true); g.translate(0, -6, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#9cc8ff', transparent: true, opacity: .035, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.position.set(x, 12, z); scene.add(m); cones.push(m); }
@@ -112,6 +129,7 @@ const key = new THREE.SpotLight('#cfe2ff', 200, 40, R(32), .55, 1.6); key.positi
 const back = new THREE.SpotLight('#ffffff', 320, 40, R(26), .5, 1.6); back.position.set(3, 8, -6); back.target.position.set(0, 1.2, 0); scene.add(back, back.target);
 const rimLight = new THREE.PointLight('#ff7a1a', 8, 4); rimLight.position.copy(RIM); scene.add(rimLight);
 const MOODS = { cold: ['#cfe2ff', '#9cc8ff', '#bcd6ff'], warm: ['#ffb070', '#ffb070', '#ffd2a8'], lime: ['#eef2e6', '#4a6a12', '#9aa88a'], white: ['#ffffff', '#cfd6e0', '#dde4ee'] };
+function followLights(x) { key.position.set(x - 1, 12, 2); key.target.position.set(x, 0, 0); back.position.set(x + 3, 8, -6); back.target.position.set(x, 1.2, 0); cones[0].position.set(x - 1, 12, 0); cones[1].position.set(x + 2, 12, .2); }
 function mood(m) { const [k, c, h] = MOODS[m] || MOODS.cold; key.color.set(k); cones.forEach(x => x.material.color.set(c)); hemi.color.set(h); }
 
 // ---------- jugador articulado (metal oscuro + contorno de color) ----------
@@ -139,6 +157,7 @@ function makePlayer(outline) {
     const sp = p.ab || 0; if (sp) { lf.th.rotation.x -= sp; lb.th.rotation.x += sp; root.position.y -= L * hh * (1 - Math.cos(sp)); }
   };
   P.hands = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0), b = V(0, 0, 0); ab.hand.getWorldPosition(a); af.hand.getWorldPosition(b); return a.add(b).multiplyScalar(.5); };
+  P.feet = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0), b = V(0, 0, 0); lb.an.getWorldPosition(a); lf.an.getWorldPosition(b); return [a, b]; }; // 2026-12-14: tobillos [atrás, delante]
   P.headPos = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0); head.getWorldPosition(a); return a; };
   return P;
 }
@@ -197,6 +216,23 @@ const LPOSE = {
 };
 // trayectoria de pelota con parábola: de a a b en k (0..1) con altura extra h
 const arcP = (a, b, k, h) => { const p = a.clone().lerp(b, clamp(k)); p.y += h * 4 * clamp(k) * (1 - clamp(k)); return p; };
+
+// ---------- carrera (2026-12-14) ----------
+// run(ph, RUN.x) = pose de carrera en la fase ph (radianes; 2π = una zancada completa, dos pasos). La pierna delantera pisa en ph = π/2 + 2kπ
+// y la trasera en ph = 3π/2 + 2kπ. RUN.over = zancada larga (pierna estirada, talón muy por delante del cuerpo, punta arriba, tronco erguido);
+// RUN.good = paso corto (pie casi debajo de la cadera, rodilla flexionada al pisar, cuerpo un poco adelante). runContact(ph, om) = {age, front}.
+const RUN = {
+  over: { A: R(40), c: R(4), ks: R(6), kw: R(85), toe: R(26), tor: R(0) },
+  good: { A: R(23), c: R(-1), ks: R(24), kw: R(105), toe: 0, tor: R(8) },
+};
+function run(ph, o) {
+  const lg = f => [o.c + o.A * Math.sin(f), o.ks + o.kw * Math.pow(Math.max(0, Math.cos(f + Math.PI / 6)), 1.5), -o.toe * Math.pow(Math.max(0, Math.sin(f)), 4) + R(25) * Math.pow(Math.max(0, -Math.sin(f)), 3)];
+  const [hf, kf, ff] = lg(ph), [hb, kb, fb] = lg(ph + Math.PI), sw = Math.sin(ph);
+  return { tor: o.tor, hb, kb, fb, hf, kf, ff, sb: R(38) * sw, eb: R(85), sf: R(-38) * sw, ef: R(85) };
+}
+function runContact(ph, om) { const n = Math.floor((ph - Math.PI / 2) / Math.PI), pc = Math.PI / 2 + n * Math.PI; return { age: (ph - pc) / om, front: ((n % 2) + 2) % 2 === 0 }; }
+// línea en L: cadera → suelo bajo la cadera → pie (enseña cuánto cae el pie por delante del cuerpo)
+function stepGap(P, front, col, a) { const hip = P.root.position.clone(), ft = P.feet()[front ? 1 : 0]; eyeGeo.setFromPoints([hip, V(hip.x, .02, ft.z), V(ft.x, .02, ft.z)]); eyeLine.computeLineDistances(); eyeLine.material.color.set(col); eyeLine.visible = true; eyeLine.material.opacity = a; return ft; }
 
 // ---------- piezas de apoyo ----------
 const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false });
@@ -732,6 +768,65 @@ const SCENES = {
     const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
   },
+  // --- 2026-12-14 (running): GANCHO. Cámara a ras de suelo persiguiendo al corredor de frente; cámara lenta orbitando hasta el perfil
+  // justo cuando clava el talón muy por delante del cuerpo (L roja cadera → suelo → talón, anillo rojo). ¿RODILLAS CARGADAS? → ZANCADA
+  stridehook3d(u, S) {
+    track.visible = true; mood('cold');
+    const A = .9, B = 2.4, s = slow(u, A, B, .12), om = 2 * Math.PI * 1.25, ph = om * s, v = 2.75, hx = v * (s - 1.0) - .3;
+    hero.set(run(ph, RUN.over), hx, 0, 0, 0, 0); followLights(hx);
+    const cn = runContact(ph, om), ag = clamp((u - 1.55) / .25) * (1 - clamp((u - B - .3) / .3));
+    if (ag > 0) { const ft = stepGap(hero, true, RED, ag); floorRing.visible = true; floorRing.material.color.set(RED); floorRing.material.opacity = ag * (.6 + .3 * Math.sin(u * 9)); floorRing.position.set(ft.x + .05, .01, ft.z); floorRing.scale.setScalar(.6); }
+    const Cc = V(hx + .25, 0, 0), Ct = V(hx + .25, .7, 0), oe = e => orbit(Cc, lerp(3.9, 3.3, e), lerp(R(55), R(4), e), .35);
+    if (u < A) C(V(hx + 3.45, .35, 2.25), V(hx, .65, 0), 40, R(5));
+    else if (u < B) { const e = ease((u - A) / (B - A)); C(oe(e), Ct, lerp(40, 36, e), R(5)); }
+    else { const [p, g, f] = keys(u, [[B, oe(1).sub(V(hx, 0, 0)), V(.25, .7, 0), 36], [3.4, V(-.6, .8, 4.0), V(.6, .9, 0), 40], [S.dur + .5, V(-1.4, .95, 4.6), V(.8, .95, 0), 42]]); p.x += hx; g.x += hx; C(p, g, f, R(-4)); }
+    if (u > 1.7 && u < 1.84) S.fx.push(() => { o.fillStyle = `rgba(255,90,70,${(1 - (u - 1.7) / .14) * .55})`; o.fillRect(0, 0, W, H); });
+    const kn = S.at('No'), kc = S.at('corres'), kz = S.at('zancada');
+    const a0 = clamp((u - .05) / .2) * (1 - clamp((u - kn + .1) / .15)); if (a0 > 0) hud(text3d('¿RODILLAS CARGADAS?', LIME, .045), 1.7, 640, 470, a0);
+    const az = clamp((u - kz + .05) / .25); if (az > 0) hud(text3d('ZANCADA', RED, .1), 1.7, 650, 470, az);
+    const ac = clamp((u - kc + .3) / .3);
+    S.fx.push(() => { label('NO ES CUÁNTO CORRES', 470, 1480, { a: ac * (1 - .45 * az), size: 40, bg: '#f4f6f0', s: 1 }); label('ES TU ZANCADA', 470, 1570, { a: az, size: 46, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-14 (running): después del trabajo, con prisa. Travelling lateral → plano a ras de suelo de los talones que clavan por delante
+  // (anillo rojo en cada pisada) → cámara fija de frente: el corredor frena en cada paso y la cámara tiembla. 20:30, rótulos, ¡FRENAS!
+  heelbrake3d(u, S) {
+    track.visible = true; mood('warm');
+    const ke = S.at('estiras'), kc = S.at('clavas'), kt = S.at('talón'), kf = S.at('frenas');
+    const om = 2 * Math.PI * 1.25, ph = om * u + .4, v = 2.75, hxo = u0 => -6 + v * u0 + .07 * Math.sin(2 * (om * u0 + .4)), hx = hxo(u);
+    hero.set(run(ph, RUN.over), hx, 0, 0, 0, R(4)); followLights(hx);
+    const cn = runContact(ph, om), ra = u > ke ? clamp(1 - cn.age / .35) : 0;
+    if (ra > 0) { const ft = hero.feet()[cn.front ? 1 : 0]; floorRing.visible = true; floorRing.material.color.set(RED); floorRing.material.opacity = ra; floorRing.position.set(ft.x + .05, .01, ft.z); floorRing.scale.setScalar(.55 + (1 - ra) * .6); }
+    if (u > kc - .1 && u < kf) stepGap(hero, cn.front, RED, clamp((u - kc + .1) / .3) * .9);
+    const T2 = kf - .15, XF = hxo(T2) + 7.0;
+    let cp, cg, f;
+    if (u < kc - .1) { [cp, cg, f] = keys(u, [[0, V(-.6, 1.2, 4.8), V(.4, .95, 0), 40], [ke, V(.2, 1.0, 4.2), V(.4, .85, 0), 40], [kc - .1, V(.9, .5, 3.0), V(.3, .5, 0), 40]]); cp.x += hx; cg.x += hx; }
+    else if (u < T2) { const e = ease((u - kc + .1) / .4); cp = V(hx + lerp(.9, 1.3, e), lerp(.5, .17, e), lerp(3.0, 1.6, e)); cg = V(hx + .35, lerp(.5, .28, e), 0); f = 40; }
+    else { const e = ease((u - T2) / .35); cp = V(XF, lerp(.45, .6, e), lerp(1.4, 1.5, e)); cg = V(lerp(XF - 2.5, hx, e), .9, 0); f = 40; const sh = cn.age < .18 ? (1 - cn.age / .18) * .05 : 0; cp.y += Math.sin(u * 80) * sh; }
+    C(cp, cg, f, R(-4));
+    const af = clamp((u - kf + .05) / .25); if (af > 0) hud(text3d('¡FRENAS!', RED, .13), 1.5, 620, 470, af);
+    const a0 = clamp(u / .25) * (1 - clamp((u - ke + .2) / .3)), ae = clamp((u - ke + .05) / .3), at = clamp((u - kt + .05) / .3);
+    S.fx.push(() => { big(['20:30'], 540, 640, 150, a0, '#ffe2c0'); label('ESTIRAS LA PIERNA', 470, 1480, { a: ae, size: 40, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('TALÓN POR DELANTE', 470, 1570, { a: at, size: 46, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-14 (running): acortar la zancada. El corredor pasa de zancada larga a pasos cortos y rápidos; L lima cadera → pie
+  // (el pie cae casi debajo), anillo lima en cada pisada, tronco un poco adelante; 3 rectas de 1 minuto (3 X 1 MIN)
+  cadence3d(u, S) {
+    track.visible = true; mood('lime');
+    const kpa = S.at('pasos'), kpi = S.at('pie'), kca = S.at('cadera'), kcu = S.at('cuerpo'), kt = S.at('Tres');
+    const I = u < .3 ? 0 : u < 1.1 ? (u - .3) * (u - .3) / 1.6 : .4 + (u - 1.1), om = 2 * Math.PI * (1.25 + .25 * clamp((u - .3) / .8)), ph = 2 * Math.PI * (1.25 * u + .25 * I) + .3;
+    const k = ease(u / 1.0), lean = R(6) * ease((u - kcu + .1) / .5);
+    const p = mix(run(ph, RUN.over), run(ph, RUN.good), k); p.tor += lean;
+    const hx = -4 + 2.5 * u; hero.set(p, hx, 0, 0, 0, 0); followLights(hx);
+    const cn = runContact(ph, om), ra = u > kpa - .1 ? clamp(1 - cn.age / .3) : 0;
+    if (ra > 0) { const ft = hero.feet()[cn.front ? 1 : 0]; floorRing.visible = true; floorRing.material.color.set(LIME); floorRing.material.opacity = ra; floorRing.position.set(ft.x + .05, .01, ft.z); floorRing.scale.setScalar(.5 + (1 - ra) * .7); }
+    if (u > kpi - .1 && u < kt) stepGap(hero, cn.front, LIME, clamp((u - kpi + .1) / .3));
+    const [cp, cg, f] = keys(u, [[0, V(2.6, .5, 2.2), V(0, .8, 0), 40], [kpi - .3, V(2.2, .45, 2.4), V(0, .75, 0), 40], [kpi + .2, V(.1, .7, 3.7), V(.1, .85, 0), 40], [kcu - .2, V(.1, .7, 3.7), V(.1, .85, 0), 40], [kcu + .3, V(1.8, 1.0, 3.6), V(.2, 1.0, 0), 40], [kt - .1, V(1.7, 1.0, 3.7), V(.2, 1.0, 0), 40], [kt + .5, V(-4.2, 1.6, 2.4), V(1.6, 1.0, 0), 42], [S.dur + .5, V(-4.6, 1.7, 2.6), V(1.8, 1.0, 0), 42]]);
+    cp.x += hx; cg.x += hx; C(cp, cg, f, R(4));
+    const aa = clamp(u / .2) * (1 - clamp((u - kpa + .1) / .2)); if (aa > 0) hud(text3d('ACORTA', LIME, .2), 1.7, 640, 470, aa);
+    const ad = clamp((u - kt + .05) / .25); if (ad > 0) hud(text3d('3 X 1 MIN', LIME, .3), 3, 650, 470, ad);
+    const steps = [[kpa, kpi, '1 · PASOS CORTOS Y RÁPIDOS'], [kpi, kcu, '2 · PIE DEBAJO DE LA CADERA'], [kcu, kt, '3 · CUERPO UN POCO ADELANTE'], [kt, 99, '3 RECTAS DE 1 MINUTO']];
+    const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
+    S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 42 }); });
+  },
   // --- 2026-12-07: FORGE esquemática en 3D (nunca foto). Placa de carbono que flexiona, talón amortiguado, soporte de arco.
   forge3d(u, S) {
     studio.visible = true; mood('white'); FORGE.g.visible = true; key.intensity = 45;
@@ -752,6 +847,18 @@ const SCENES = {
   // sin "cta" hace exactamente lo de siempre (baloncesto, ¿ARO O RIVAL?).
   cta3d(u, S) {
     const CT = S.s.cta;
+    // 2026-12-14: "court": "track" = cierre de running (protagonista con paso corto, rival rojo con zancada larga en la calle de al lado)
+    if (CT && CT.court === 'track') {
+      track.visible = true; mood('lime');
+      const ph = 2 * Math.PI * 1.5 * u, hx = -1 + 2.4 * u; hero.set(run(ph, RUN.good), hx, 0, 0, 0, 0); followLights(hx);
+      rival.set(run(2 * Math.PI * 1.25 * u + 1.3, RUN.over), hx - 1.9, -1.22, 0, 0, 0);
+      const a = lerp(R(70), R(38), u / S.dur); C(orbit(V(hx, 0, -.4), 5.6, a, 1.3), V(hx - .6, 1.3, -.4), 42, R(-4));
+      const a1 = clamp((u - S.at(CT.w1) + .1) / .25), a2 = clamp((u - S.at(CT.w2) + .1) / .25), am = clamp((u - S.at(CT.k1)) / .3);
+      if (a1 > 0) hud(text3d(CT.q1, '#f4f6f0', CT.s || .3), CT.d || 4, 600, 470, a1);
+      if (a2 > 0) hud(text3d(CT.q2, LIME, CT.s || .3), CT.d || 4, 760, 470, a2);
+      S.fx.push(() => { label(CT.label, 470, 1480, { a: am, size: 38 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
+      return;
+    }
     if (CT && CT.court === 'padel') {
       padel.visible = true; mood('lime');
       hero.set(VPOSE.ready, -1.9, .3, 0, 0, R(-6)); hero.racket.visible = true; racketGlow(hero, .5 + .3 * Math.sin(u * 5));
@@ -801,6 +908,7 @@ const FORGE = (() => {
 window.render = async function (t) {
   await fontReady;
   for (const x of all) x.visible = false; floorRing.scale.setScalar(1); rimLight.intensity = 8; key.intensity = 200; back.intensity = 320; FX.length = 0; eyeLine.material.color.set('#ffe9c8'); racketGlow(hero, 0); racketGlow(rival, 0);
+  followLights(0); key.position.set(-1, 12, 2); cones[0].position.set(-1, 12, 0); // 2026-12-14: focos a su sitio (las escenas de running los mueven)
   let i = SS.findIndex((X, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;
   const X = SS[i], u = Math.max(0, t - X.T.start), fn = SCENES[X.s.scene];
   if (!fn) throw new Error('escena no existe: ' + X.s.scene);

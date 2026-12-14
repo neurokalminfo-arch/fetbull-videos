@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "running",
+ "level": "principiante",
+ "topic": "Running: acabas la carrera after-work con las rodillas cargadas no por cuánto corres sino por la zancada; sales con prisa, estiras la pierna, clavas el talón por delante del cuerpo y frenas en cada paso; acortar: pasos más cortos y rápidos, el pie cae debajo de la cadera y el cuerpo un poco adelante; 3 rectas de 1 minuto así (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Acabas cada carrera con las rodillas cargadas? No es cuánto corres: es tu zancada.", "scene": "stridehook3d", "hi": ["rodillas", "cargadas", "corres", "zancada"]},
+  {"say": "Sales a correr después del trabajo, estiras la pierna, clavas el talón por delante y frenas en cada paso.", "scene": "heelbrake3d", "hi": ["trabajo", "estiras", "talón", "delante", "frenas"]},
+  {"say": "Acorta: pasos más cortos y rápidos, el pie cae debajo de la cadera y el cuerpo un poco adelante. Tres rectas de un minuto así.", "scene": "cadence3d", "hi": ["Acorta", "cortos", "rápidos", "debajo", "cadera", "adelante", "Tres"]},
+  {"say": "Para sumar kilómetros, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "hi": ["kilómetros", "FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Mándaselo a quien corre contigo. ¿Tú pisas por delante o debajo del cuerpo?", "scene": "cta3d", "hi": ["Mándaselo", "delante", "debajo"], "cta": {"court": "track", "label": "MÁNDASELO A QUIEN CORRE CONTIGO", "k1": "Mándaselo", "w1": "delante", "q1": "¿DELANTE", "w2": "debajo", "q2": "O DEBAJO?", "d": 3.0, "s": 0.2}}
+ ],
+ "caption": "¿Acabas cada carrera con las rodillas cargadas? 🏃 No es cuánto corres: es tu zancada. Sales a correr después del trabajo, estiras la pierna, clavas el talón por delante… y frenas en cada paso.\n\n👉 Pasos más cortos y rápidos\n👉 El pie cae debajo de la cadera\n👉 El cuerpo un poco adelante\n\nPrueba 3 rectas de 1 minuto así. Mándaselo a quien corre contigo. ¿Tú pisas por delante o debajo del cuerpo? 👇",
+ "hashtags": ["#running", "#correr", "#runningespaña", "#tecnicadecarrera", "#corredores", "#fetbull"],
+ "tiktok_title": "Corre con pasos cortos, no con zancadas",
+ "music": {"bpm": 104, "key": "E"}
+}
