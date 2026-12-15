@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: te roban el balón no por mala suerte sino porque botas demasiado alto; en el partido after-work vas cansado, botas a la altura del pecho mirando el balón y el rival mete la mano; proteger el bote: rodillas dobladas, bote por debajo de la cadera, tu cuerpo entre el rival y el balón y la mirada arriba; 10 botes con cada mano (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Te roban siempre el balón cuando botas? No es mala suerte: es que botas demasiado alto.", "scene": "stealhook3d", "hi": ["roban", "balón", "suerte", "alto"]},
+  {"say": "Partido después del trabajo: vas cansado, botas alto, miras el balón y el rival mete la mano. Se lo lleva.", "scene": "highdribble3d", "hi": ["trabajo", "cansado", "alto", "miras", "mano", "lleva"]},
+  {"say": "Protégelo: rodillas dobladas, bote por debajo de la cadera y tu cuerpo entre el rival y el balón. La mirada, arriba. Diez botes con cada mano.", "scene": "protect3d", "hi": ["Protégelo", "rodillas", "debajo", "cadera", "cuerpo", "arriba", "Diez"]},
+  {"say": "Para cada arrancada, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "hi": ["arrancada", "FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Guárdalo para tu próximo partido. ¿Tú botas alto o bajo?", "scene": "cta3d", "hi": ["Guárdalo", "alto", "bajo"], "solo": true, "dribble": true, "k1": "Guárdalo", "q": ["¿ALTO", "O BAJO?"], "qw": ["alto", "bajo"], "qx": [430, 450], "qs": 0.45, "label": "GUÁRDALO PARA TU PRÓXIMO PARTIDO"}
+ ],
+ "caption": "¿Te roban siempre el balón cuando botas? 🏀 No es mala suerte: es que botas demasiado alto. Partido después del trabajo, vas cansado, botas a la altura del pecho mirando el balón… y el rival mete la mano.\n\n👉 Rodillas dobladas\n👉 Bote por debajo de la cadera\n👉 Tu cuerpo entre el rival y el balón\n👉 La mirada, arriba\n\nPrueba 10 botes con cada mano antes de jugar. Guárdalo para tu próximo partido. ¿Tú botas alto o bajo? 👇",
+ "hashtags": ["#baloncesto", "#basket", "#basketamateur", "#bote", "#consejosbaloncesto", "#fetbull"],
+ "tiktok_title": "Te roban el balón porque botas alto",
+ "music": {"bpm": 98, "key": "D"}
+}
