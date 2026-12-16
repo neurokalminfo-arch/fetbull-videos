@@ -147,7 +147,7 @@ function makePlayer(outline) {
   const P = { root, outMat, hand: af.hand, handB: ab.hand };
   // pose con los ángulos de POSE (vista lateral, mirando a +x); yaw gira todo el cuerpo (Math.PI = mira a -x)
   P.set = (p, x, z, lift = 0, yaw = 0, look = 0) => {
-    root.visible = true; const L = .46, hh = Math.max(Math.cos(p.hb) + Math.cos(p.hb - p.kb), Math.cos(p.hf) + Math.cos(p.hf - p.kf));
+    root.visible = true; root.rotation.z = 0; const L = .46, hh = Math.max(Math.cos(p.hb) + Math.cos(p.hb - p.kb), Math.cos(p.hf) + Math.cos(p.hf - p.kf));
     root.position.set(x, L * hh + .1 + lift, z); root.rotation.y = yaw; torso.rotation.z = -p.tor;
     for (const [l, h, k, f] of [[lb, p.hb, p.kb, p.fb], [lf, p.hf, p.kf, p.ff]]) { l.th.rotation.z = h; l.kn.rotation.z = -k; l.an.rotation.z = -f - (h - k); }
     ab.sh.rotation.z = p.sb + p.tor; ab.el.rotation.z = p.eb; af.sh.rotation.z = p.sf + p.tor; af.el.rotation.z = p.ef; head.rotation.z = look;
@@ -233,6 +233,17 @@ const LPOSE = {
   bend: { tor: R(64), hb: R(-8), kb: R(10), fb: R(2), hf: R(12), kf: R(10), ff: 0, sb: R(15), eb: R(20), sf: R(12), ef: R(8) },
   low: { ...POSE.land, tor: R(18), sb: R(35), eb: R(45), sf: R(28), ef: R(-6), ab: R(16) },
 };
+// 2026-12-16 (pádel, remate): SPOSE.load = armar (codo arriba, pala tras la cabeza; con brazo libre caído), SPOSE.point = armar señalando la bola
+// con la mano libre (úsala con yaw ≈ -65°, de lado), SPOSE.good = impacto por delante de la cabeza, SPOSE.bad = impacto detrás, cayéndose
+// hacia atrás, SPOSE.end = final del golpe. headAt(P, pose, x, z, lift, yaw, look) = centro de la pala con esa pose (para saber dónde pegar la bola).
+const SPOSE = {
+  load: { tor: R(-6), hb: R(-12), kb: R(26), fb: R(6), hf: R(16), kf: R(24), ff: R(2), sb: R(20), eb: R(40), sf: R(140), ef: R(105), ab: R(6) },
+  point: { tor: R(-6), hb: R(6), kb: R(30), fb: R(2), hf: R(10), kf: R(34), ff: R(2), sb: R(142), eb: R(4), sf: R(140), ef: R(105), ab: R(17) },
+  good: { tor: R(8), hb: R(-20), kb: R(12), fb: R(16), hf: R(22), kf: R(14), ff: R(2), sb: R(40), eb: R(70), sf: R(150), ef: R(6), ab: R(8) },
+  bad: { tor: R(-24), hb: R(-4), kb: R(34), fb: R(8), hf: R(34), kf: R(20), ff: R(-14), sb: R(70), eb: R(20), sf: R(206), ef: R(14), ab: R(6) },
+  end: { tor: R(26), hb: R(-24), kb: R(26), fb: R(20), hf: R(30), kf: R(30), ff: R(2), sb: R(10), eb: R(50), sf: R(40), ef: R(20), ab: R(8) },
+};
+function headAt(P, p, x, z, lift = 0, yaw = 0, look = 0) { P.set(p, x, z, lift, yaw, look); return P.racketHead(); }
 // trayectoria de pelota con parábola: de a a b en k (0..1) con altura extra h
 const arcP = (a, b, k, h) => { const p = a.clone().lerp(b, clamp(k)); p.y += h * 4 * clamp(k) * (1 - clamp(k)); return p; };
 
@@ -791,6 +802,92 @@ const SCENES = {
     const st = steps.find(([a, b]) => u >= a - .2 && u < b - .05);
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
   },
+  // --- 2026-12-16 (pádel): GANCHO. La cámara cae con el globo hacia el protagonista, cámara lenta orbitando el remate con la bola detrás de
+  // la cabeza, la bola se estrella directa en el cristal del rival (destello rojo) y repetición congelada de perfil con línea roja en la cabeza.
+  // ¡AL CRISTAL! → DETRÁS
+  smashhook3d(u, S) {
+    padel.visible = true; mood('cold'); cones.forEach(c => { c.position.x = 60; }); // sin conos: la cámara pasa por dentro
+    const A = .4, B = 1.3, RP = 2.45, replay = u >= RP, s = replay ? .5 : slow(u, A, B, .1), CT = .5, FL = .42, HX = -3.2, HZ = .2;
+    const hit = headAt(hero, SPOSE.bad, HX, HZ, .12, 0, R(30)), G = V(9.9, 2.3, -1.0);
+    const k1 = ease((s - .22) / (CT - .22)), k2 = ease((s - CT) / .3);
+    hero.set(mix(mix(SPOSE.load, SPOSE.bad, k1), { ...SPOSE.bad, sf: R(110), tor: R(-14) }, k2), HX - .25 * k2, HZ, .12 * k1 * (1 - k2), 0, R(30)); hero.racket.visible = true;
+    rival.set(VPOSE.ready, 6.6, -.8, 0, Math.PI, R(20)); rival.racket.visible = true;
+    racketGlow(hero, replay ? .5 : clamp(1 - Math.abs(s - CT) / .1));
+    const tg = CT + FL; let bp;
+    if (s < CT) bp = V(lerp(-1.2, hit.x, s / CT), lerp(5.4, hit.y, s / CT), lerp(-.1, hit.z, s / CT));
+    else if (s < tg) bp = arcP(hit, G, (s - CT) / FL, .5);
+    else { const k = (s - tg) / .6; bp = V(9.9 - 2.2 * k, Math.max(.07, 2.3 - 2.2 * k * k), -1.0); }
+    if (replay) bp = hit.clone();
+    pball.visible = true; pball.position.copy(bp);
+    const gh = !replay && s >= tg ? clamp(1 - (s - tg) / .9) : 0; rejaHit.visible = gh > 0; rejaHit.position.set(9.85, 2.3, -1.0); rejaHit.rotation.set(0, Math.PI / 2, 0); rejaHit.scale.setScalar(.7 + .3 * (1 - gh)); rejaHit.material.opacity = .7 * gh;
+    const Oc = V(HX, 0, HZ), oe = e => orbit(Oc, lerp(3.6, 4.2, e), lerp(R(48), R(16), e), lerp(.7, .9, e)), T0 = V(HX - .2, 1.95, HZ), T1 = ease((u - A) / (B - A));
+    if (replay) { const e = clamp((u - RP) / (S.dur - RP)); C(orbit(Oc, lerp(4.9, 4.4, e), lerp(R(-22), R(6), e), 1.2), V(HX - .22, 1.85, HZ), 42, R(-4)); }
+    else if (u < A) { const e = ease(u / A), dv = bp.clone().sub(V(HX, 1.4, HZ)).normalize(); back.intensity = 320 * e * e; C(bp.clone().addScaledVector(dv, 1.5).add(V(.1, .1, .45)).lerp(oe(0), e), V(HX, 1.6, HZ).lerp(T0, e), lerp(50, 42, e), R(6)); } // back bajo: su reflejo en el suelo quema el plano cenital
+    else if (u < B) C(oe(T1), T0, 42, R(5));
+    else { const e = ease((u - B) / .4); C(oe(1).lerp(V(2.6, 1.7, 1.6), e), T0.clone().lerp(V(9.5, 2.35, -.9), e), 42, R(-5)); }
+    if ((u > B + FL + .02 && u < B + FL + .14) || (replay && u < RP + .12)) { const f0 = replay ? RP : B + FL + .02; S.fx.push(() => { o.fillStyle = `rgba(255,255,255,${(1 - (u - f0) / .12) * .85})`; o.fillRect(0, 0, W, H); }); }
+    const kf = S.at('falta'), kd = S.at('detrás'), kg = S.at('golpeas');
+    const ac = clamp((u - B - FL) / .2) * (1 - clamp((u - RP + .1) / .1)); if (ac > 0) hud(text3d('¡AL CRISTAL!', RED, .2), 2.7, 640, 470, ac);
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('DETRÁS', RED, .17), 1.9, 1270, 470, ad);
+    if (replay) { const hp = hero.headPos(), g = clamp((u - kg) / .3); bar(V(hp.x + .02, hp.y + .16, hp.z), V(hp.x + .02, hp.y + .16 + .95 * Math.max(.01, g), hp.z), RED, g * (.7 + .3 * Math.sin(u * 9)), .014); }
+    S.fx.push(() => { label('NO TE FALTA FUERZA', 470, 1480, { a: clamp((u - kf + .1) / .25) * (1 - .4 * clamp((u - kd) / .2)), size: 40, bg: '#f4f6f0', s: 1 }); label('LA BOLA, DETRÁS DE LA CABEZA', 470, 1570, { a: clamp((u - kd + .05) / .25), size: 40, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-16 (pádel): 20:50, llega un globo, se queda de frente, retrocede mal, la bola le pasa por encima y remata cayéndose. ¡FUERA!
+  lobback3d(u, S) {
+    padel.visible = true; mood('warm');
+    const ktr = S.at('trabajo'), kgl = S.at('globo'), kf = S.at('frente'), ke = S.at('encima'), kr = S.at('rematas'), kc = S.at('cayéndote'), kfu = S.at('Fuera');
+    const th = kgl - .1, tc = kc + .05, X0 = -2.6, X1 = -4.5, HZ = .3;
+    const hit = headAt(hero, SPOSE.bad, X1, HZ, .05, 0, R(34));
+    const kb = clamp((u - kf - .2) / (tc - kf - .2)), x = lerp(X0, X1, kb), look = R(38) * ease((u - th) / .5);
+    const br = Math.sin(u * 4.2) * R(2), IDLE = { ...VPOSE.ready, tor: R(10) + br, ab: R(4) };
+    let p = IDLE;
+    if (u > kf + .2 && u < tc) { const w = walk(-u * 11), m = ease((u - kr + .15) / .35); p = mix({ ...IDLE, ...w, tor: R(-6), sb: R(50), sf: R(80), ef: R(70), ab: R(5) }, SPOSE.load, ease((u - ke) / .4)); p = mix(p, SPOSE.bad, m); }
+    const fall = ease((u - tc) / .75); if (u >= tc) p = mix(SPOSE.bad, { ...SPOSE.bad, hb: R(40), kb: R(60), hf: R(70), kf: R(40), sf: R(120), sb: R(110) }, fall);
+    hero.set(p, x - .5 * fall, HZ, 0, 0, look); hero.racket.visible = true;
+    if (fall > 0) { hero.root.rotation.z = R(34) * fall; hero.root.position.y -= .28 * fall; }
+    const bump = clamp(1 - Math.abs(u - th) / .25); rival.set(mix(VPOSE.ready, { ...VPOSE.swing, tor: R(6) }, bump), 6.2, -.5, 0, Math.PI, 0); rival.racket.visible = true; racketGlow(rival, bump); racketGlow(hero, clamp(1 - Math.abs(u - tc) / .15));
+    const P0 = V(5.7, 1.1, -.4), OUT = V(11.5, 5.2, -2.4); pball.visible = u > th - .4;
+    if (u < th) pball.position.set(P0.x, P0.y + (th - u) * .8, P0.z); else if (u < tc) pball.position.copy(arcP(P0, hit, (u - th) / (tc - th), 3.6)); else pball.position.copy(arcP(hit, OUT, (u - tc) / 1.1, .8));
+    floorRing.visible = u > kf - .1 && u < tc; floorRing.material.color.set(RED); floorRing.material.opacity = clamp((u - kf + .1) / .3) * (.6 + .3 * Math.sin(u * 9)); floorRing.position.set(x, .01, HZ); floorRing.scale.setScalar(.8);
+    const [cp, cg, f] = keys(u, [[0, V(-7.4, 1.9, 2.6), V(-.5, 1.2, 0), 40], [kgl, V(-6.2, 1.2, 1.9), V(0, 2.2, -.1), 44], [kf - .15, V(-5.9, .9, 2.6), V(-.9, 2.2, .1), 46], [kf + .2, V(-3.4, .9, 4.4), V(-2.6, 1.8, HZ), 44], [kf + .65, V(-.6, .7, 3.9), V(-3.0, 1.8, HZ), 44], [tc, V(-1.4, .8, 4.2), V(-4.5, 1.75, HZ), 42], [kfu - .05, V(-1.6, .9, 4.4), V(-4.4, 1.7, HZ), 42], [S.dur + .5, V(-1.9, 1.0, 4.4), V(-4.6, 1.5, HZ), 42]]);
+    C(cp, cg, f, R(-4));
+    const ag = clamp((u - kgl + .05) / .25) * (1 - clamp((u - kf + .2) / .15)); if (ag > 0) hud(text3d('GLOBO', '#c2bdb2', .34), 3.2, 640, 470, ag);
+    const af = clamp((u - kfu + .05) / .25); if (af > 0) hud(text3d('¡FUERA!', RED, .32), 3.0, 640, 470, af);
+    const a0 = clamp(u / .25) * (1 - clamp((u - ktr - .35) / .3)), a1 = clamp((u - kf + .05) / .25), a2 = clamp((u - ke + .05) / .25);
+    S.fx.push(() => { big(['20:50'], 540, 640, 150, a0, '#ffe2c0'); label('DE FRENTE', 470, 1480, { a: a1, size: 42, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('TE PASA POR ENCIMA', 470, 1570, { a: a2, size: 44, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // --- 2026-12-16 (pádel): remate bien hecho en bucle: de lado, la mano libre señala la bola (línea lima), pasos cortos hacia atrás,
+  // impacto por delante de la cabeza y la bola bota en el campo rival; ×10
+  sidesmash3d(u, S) {
+    padel.visible = true; mood('lime');
+    const kl = S.at('lado'), ks = S.at('señala'), km = S.at('pasos'), kg = S.at('golpea'), kde = S.at('delante'), kd = S.at('Diez');
+    // primer remate sincronizado con la voz (impacto en "delante"); después, repeticiones rápidas
+    const T1 = kde + .1, L = 1.55, HZ = .3, X0 = -2.9, X1 = -3.8, first = u < T1 + .9, SD = R(-68);
+    const hit = headAt(hero, SPOSE.good, X1, HZ, .1, R(-8), R(22));
+    let turn, pt, stp, tb, th; // turn = de lado 0..1; pt = señalar; stp = pasos hacia atrás; tb = segundos respecto al impacto; th = duración del globo
+    if (first) { tb = u - T1; if (tb > 0) tb = tb < .42 ? tb * .08 : tb - .42 * .92; /* cámara lenta en el impacto */ th = T1 - .25; turn = ease((u - .05) / .4); pt = ease((u - ks + .1) / .35); stp = clamp((u - km) / (kg - km)); }
+    else { const q = (u - T1 - .9) % L; tb = q - 1.0; th = 1.0; turn = ease(q / .3); pt = ease((q - .1) / .3); stp = clamp((q - .25) / .55); }
+    const READY = { ...VPOSE.ready, ab: R(5) }, sw = ease((tb + .2) / .2), en = ease(tb / .28), st = stp > 0 && stp < 1 ? Math.sin(stp * Math.PI * (first ? 6 : 4)) : 0;
+    let p = mix({ ...READY }, mix(SPOSE.load, SPOSE.point, pt), turn); p.ab += R(9) * st; p.kb += R(10) * Math.abs(st);
+    p = mix(p, SPOSE.good, sw); p = mix(p, SPOSE.end, en);
+    let x = lerp(X0, X1, stp), yaw = SD * turn * (1 - sw) + R(-8) * sw;
+    const rec = first ? 0 : 0; hero.set(p, x + .25 * en + rec, HZ, .1 * sw * (1 - en), yaw, R(26) * turn * (1 - en)); hero.racket.visible = true; racketGlow(hero, clamp(1 - Math.abs(tb) / .15));
+    const P0 = V(5.8, 1.1, -.4), BN = V(4.6, .07, -1.3); pball.visible = true;
+    if (tb < -th) pball.position.copy(P0); else if (tb < 0) pball.position.copy(arcP(P0, hit, first ? 1 + Math.pow(tb / th, 3) : 1 + tb / th, first ? 3.0 : 2.6)); else if (tb < .32) pball.position.copy(hit).lerp(BN, tb / .32); else pball.position.copy(arcP(BN, V(8.8, 2.6, -2.2), (tb - .32) / .4, .6));
+    const bump = clamp(1 - Math.abs(tb + th) / .2); rival.set(mix(VPOSE.ready, { ...VPOSE.swing, tor: R(6) }, bump), 6.3, -.4, 0, Math.PI, 0); rival.racket.visible = true; racketGlow(rival, bump);
+    // línea lima: mano libre → bola (señalar) y vertical sobre la cabeza en el impacto (la bola queda por delante)
+    const ap = pt * (1 - clamp((tb + .25) / .1)) * turn;
+    if (tb > -.12 && tb < .3 && first) { const hp = hero.headPos(); bar(V(hp.x, hp.y + .16, hp.z), V(hp.x, hp.y + 1.1, hp.z), LIME, 1 - clamp((tb - .2) / .1), .014); }
+    else if (ap > .02) { hero.root.updateMatrixWorld(true); const h = V(0, 0, 0); hero.handB.getWorldPosition(h); const d = pball.position.clone().sub(h); bar(h.clone().addScaledVector(d, .03), h.clone().addScaledVector(d, .9), LIME, ap * .9, .012); }
+    const lr = tb >= .32 && tb < .75 ? 1 - (tb - .32) / .43 : 0, sr = st !== 0; floorRing.visible = lr > 0 || sr; floorRing.material.color.set(LIME); if (lr > 0) { floorRing.material.opacity = lr; floorRing.position.set(BN.x, .01, BN.z); floorRing.scale.setScalar(.5 + (1 - lr)); } else { floorRing.material.opacity = .5 * Math.abs(st); floorRing.position.set(x, .01, HZ); floorRing.scale.setScalar(.8); }
+    const [cp, cg, f] = keys(u, [[0, V(-.6, 1.1, 4.6), V(X0 + .1, 1.6, HZ), 42], [ks, V(-.9, .9, 5.0), V(X0 + .4, 2.0, HZ), 42], [km - .1, V(-1.1, .9, 5.2), V(X0 + .4, 2.05, HZ), 42], [km + .5, V(-2.0, .7, 5.4), V(-2.9, 1.85, HZ), 42], [kg - .1, V(-2.7, .8, 5.0), V(-3.3, 1.9, HZ), 42], [kd - .15, V(-3.0, .9, 4.8), V(-3.35, 1.85, HZ), 42], [kd + .4, V(-8.2, 1.5, 2.4), V(-1.4, 1.75, -.1), 44], [S.dur + .5, V(-8.5, 1.6, 2.7), V(-1.4, 1.75, -.1), 44]]);
+    C(cp, cg, f, R(4));
+    const al = clamp((u - kl + .05) / .2) * (1 - clamp((u - ks + .02) / .12)); if (al > 0) hud(text3d('DE LADO', LIME, .22), 2.4, 600, 470, al);
+    const ade = clamp((u - kde + .05) / .2) * (1 - clamp((u - kd + .2) / .12)); if (ade > 0) hud(text3d('DELANTE', LIME, .2), 2.4, 1270, 470, ade);
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .34), 3, 620, 640, ad);
+    const steps = [[0, ks, '1 · PONTE DE LADO'], [ks, km, '2 · SEÑALA LA BOLA'], [km, kg, '3 · PASOS CORTOS ATRÁS'], [kg, kd, '4 · GOLPEA POR DELANTE'], [kd, 99, '10 EN EL PELOTEO']];
+    const sl = steps.find(([a, b]) => u >= a - .1 && u < b - .05); S.fx.push(() => { if (sl) label(sl[2], 470, 1500, { a: clamp((u - sl[0] + .1) / .25), size: 44 }); });
+  },
   // --- 2026-12-14 (running): GANCHO. Cámara a ras de suelo persiguiendo al corredor de frente; cámara lenta orbitando hasta el perfil
   // justo cuando clava el talón muy por delante del cuerpo (L roja cadera → suelo → talón, anillo rojo). ¿RODILLAS CARGADAS? → ZANCADA
   stridehook3d(u, S) {
@@ -968,7 +1065,7 @@ const SCENES = {
       const a1 = clamp((u - S.at(CT.w1) + .1) / .25), a2 = clamp((u - S.at(CT.w2) + .1) / .25), am = clamp((u - S.at(CT.k1)) / .3);
       // 2026-12-11: CT.d / CT.s opcionales (distancia y tamaño del texto) para que el jugador no lo tape; sin ellos, como siempre
       const QD = CT.d || 6.2, QS = CT.s || .4;
-      if (a1 > 0) hud(text3d(CT.q1, '#f4f6f0', QS), QD, 600, 470, a1);
+      if (a1 > 0) hud(text3d(CT.q1, CT.c1 || '#f4f6f0', QS), QD, 600, 470, a1);
       if (a2 > 0) hud(text3d(CT.q2, LIME, QS), QD, 760, 470, a2);
       S.fx.push(() => { label(CT.label, 470, 1480, { a: am, size: 38 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
       return;
@@ -1027,5 +1124,5 @@ window.render = async function (t) {
   o.save(); o.globalAlpha = .05; for (let k = 0; k < 220; k++) { o.fillStyle = rnd(k + Math.floor(t * 30) * 7) > .5 ? '#fff' : '#000'; o.fillRect(rnd(k * 3 + Math.floor(t * 30)) * W, rnd(k * 5 + Math.floor(t * 30)) * H, 3, 3); } o.restore();
 };
 window.DBG = { scene, hero, rival, extra, ball, floorRing, court, studio, cones, key, back, hemi, rimLight, composer };
-window.READY = Promise.all([document.fonts.load('66px Anton'), document.fonts.load('800 66px Inter'), fontReady]);
+window.READY = Promise.all([document.fonts.load('66px Anton'), document.fonts.load('800 66px Inter'), document.fonts.load('700 26px Inter'), fontReady]);
 </script></body></html>

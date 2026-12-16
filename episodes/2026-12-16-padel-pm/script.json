@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "padel",
+ "level": "principiante",
+ "topic": "Pádel: los remates se van directos al cristal no por falta de fuerza sino porque golpeas la bola detrás de la cabeza; en el partido after-work llega un globo, te quedas de frente, te pasa por encima y rematas cayéndote hacia atrás; ponerse de lado, señalar la bola con la mano libre, pasos cortos hacia atrás y golpear por delante de la cabeza; 10 en el peloteo (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Tus remates acaban siempre en el cristal? No te falta fuerza: golpeas con la bola detrás de la cabeza.", "scene": "smashhook3d", "hi": ["remates", "cristal", "fuerza", "detrás", "cabeza"]},
+  {"say": "Partido después del trabajo: llega un globo, te quedas de frente, la bola te pasa por encima y rematas cayéndote. ¡Fuera!", "scene": "lobback3d", "hi": ["trabajo", "globo", "frente", "encima", "cayéndote", "Fuera"]},
+  {"say": "Ponte de lado, señala la bola con la mano libre, pasos cortos hacia atrás y golpea por delante de la cabeza. Diez en el peloteo.", "scene": "sidesmash3d", "hi": ["lado", "señala", "mano", "cortos", "delante", "Diez"]},
+  {"say": "Para cada apoyo, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "hi": ["apoyo", "FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Mándaselo a tu compañero de pádel. ¿Tú rematas de frente o de lado?", "scene": "cta3d", "hi": ["Mándaselo", "frente", "lado"], "cta": {"court": "padel", "label": "MÁNDASELO A TU COMPAÑERO DE PÁDEL", "k1": "Mándaselo", "w1": "frente", "q1": "¿DE FRENTE", "w2": "lado", "q2": "O DE LADO?", "d": 3.0, "s": 0.19, "c1": "#bfc4ba"}}
+ ],
+ "caption": "¿Tus remates acaban siempre en el cristal? 🎾 No te falta fuerza: golpeas con la bola detrás de la cabeza. Partido después del trabajo, llega un globo, te quedas de frente, la bola te pasa por encima… y rematas cayéndote hacia atrás.\n\n👉 Ponte de lado\n👉 Señala la bola con la mano libre\n👉 Pasos cortos hacia atrás\n👉 Golpea por delante de la cabeza\n\nPrueba 10 en el peloteo. Mándaselo a tu compañero de pádel. ¿Tú rematas de frente o de lado? 👇",
+ "hashtags": ["#padel", "#pádel", "#padelamateur", "#remate", "#consejospadel", "#fetbull"],
+ "tiktok_title": "Tu remate falla por dónde golpeas la bola",
+ "music": {"bpm": 102, "key": "G"}
+}
