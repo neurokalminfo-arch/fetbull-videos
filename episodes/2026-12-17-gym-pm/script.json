@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "gym",
+ "level": "principiante",
+ "topic": "Gym: en la sentadilla se te levantan los talones casi nunca por falta de fuerza sino por el apoyo; en el gimnasio after-work cargas la barra, bajas rápido, el peso se va a las puntas y te caes hacia delante; pies a la anchura de los hombros, talón pegado al suelo, cadera atrás y bajar contando tres; 10 sin peso antes de cargar la barra (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Se te levantan los talones en la sentadilla? Casi nunca es la fuerza: es tu apoyo.", "scene": "squathook3d", "hi": ["levantan", "talones", "sentadilla", "fuerza", "apoyo"]},
+  {"say": "Gimnasio después del trabajo: cargas la barra, bajas rápido, el peso se te va a las puntas y te caes hacia delante.", "scene": "tipsquat3d", "hi": ["trabajo", "barra", "rápido", "puntas", "caes", "delante"]},
+  {"say": "Pies a la anchura de los hombros, talón pegado al suelo, cadera atrás y baja contando tres. Diez sin peso antes de cargar la barra.", "scene": "rootsquat3d", "hi": ["hombros", "talón", "suelo", "cadera", "atrás", "tres", "Diez"]},
+  {"say": "Para entrenar con buen apoyo, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "soft": true, "hi": ["apoyo", "FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Guárdalo para tu día de pierna. ¿Tú cargas en los talones o en las puntas?", "scene": "cta3d", "hi": ["Guárdalo", "pierna", "talones", "puntas"], "cta": {"court": "gym", "label": "GUÁRDALO PARA TU DÍA DE PIERNA", "k1": "Guárdalo", "w1": "talones", "q1": "¿TALONES", "w2": "puntas", "q2": "O PUNTAS?", "d": 3.0, "s": 0.2, "c1": "#bfc4ba"}}
+ ],
+ "caption": "¿Se te levantan los talones en la sentadilla? 🏋️ Casi nunca es la fuerza: es tu apoyo. Gimnasio después del trabajo, cargas la barra, bajas rápido, el peso se te va a las puntas… y te caes hacia delante.\n\n👉 Pies a la anchura de los hombros\n👉 Talón pegado al suelo\n👉 Cadera atrás\n👉 Baja contando tres\n\nPrueba 10 sin peso antes de cargar la barra. Guárdalo para tu próximo día de pierna. ¿Tú cargas en los talones o en las puntas? 👇",
+ "hashtags": ["#gym", "#sentadilla", "#gimnasio", "#diadepierna", "#entrenamiento", "#fetbull"],
+ "tiktok_title": "Se te levantan los talones en la sentadilla",
+ "music": {"bpm": 98, "key": "D"}
+}

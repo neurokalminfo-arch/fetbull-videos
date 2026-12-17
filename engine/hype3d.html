@@ -119,6 +119,30 @@ const track = reg(new THREE.Group()); scene.add(track);
   const lamp = new THREE.MeshBasicMaterial({ color: '#e8f0ff' });
   for (let xx = -60; xx <= 60; xx += 12) { cbox(.1, 6, .1, M.frame, xx, 3, -6.5, track); cbox(.08, .08, .9, M.frame, xx, 6, -6.1, track); cbox(.5, .06, .28, lamp, xx, 5.95, -5.7, track); }
 }
+// ---------- GIMNASIO (2026-12-17). Jaula de sentadillas detrás del atleta (que mira a +x), tarima con borde tenue, mancuernero al fondo (z = -4)
+// y barra olímpica `barbell` con discos. Misma estética: suelo negro brillante, líneas tenues, metal oscuro.
+const gym = reg(new THREE.Group()); scene.add(gym);
+{
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.floor); f.rotation.x = -Math.PI / 2; gym.add(f);
+  const ln = new THREE.MeshBasicMaterial({ color: '#39424f' });
+  for (const z of [-1.5, 1.5]) cbox(3.2, .006, .05, ln, 0, .004, z, gym); for (const x of [-1.6, 1.6]) cbox(.05, .006, 3.05, ln, x, .004, 0, gym);
+  for (let i = -12; i <= 12; i++) { cbox(.015, .004, 30, M.line, i * 1.6 + .8, .002, 0, gym); cbox(40, .004, .015, M.line, 0, .002, i * 1.5 + .75, gym); }
+  const st = new THREE.MeshStandardMaterial({ color: '#20242b', roughness: .45, metalness: .85, envMapIntensity: .5 });
+  for (const z of [-.62, .62]) { cbox(.08, 2.4, .08, st, -1.0, 1.2, z, gym); cbox(.08, 2.4, .08, st, -2.0, 1.2, z, gym); cbox(1.1, .08, .08, st, -1.5, 2.4, z, gym); cbox(1.1, .06, .08, st, -1.5, .04, z, gym); cbox(.012, 2.3, .012, M.frame, -.955, 1.2, z, gym); cbox(.2, .05, .06, M.frame, -.88, 1.3, z, gym); }
+  for (const x of [-1, -2]) cbox(.08, .08, 1.3, st, x, 2.4, 0, gym);
+  for (const y of [.45, .85]) { cbox(5, .05, .35, st, .4, y, -4, gym); cbox(5, .012, .012, M.frame, .4, y + .03, -3.82, gym); for (let i = 0; i < 9; i++) for (const dz of [-.13, .13]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .1, 6), st); d.rotation.x = Math.PI / 2; d.position.set(-1.8 + i * .55, y + .13, -4 + dz); gym.add(d); } }
+  for (const x of [-2.1, 2.9]) cbox(.08, 1, .4, st, x, .5, -4, gym);
+}
+// gymOn(m) = gimnasio + color dominante + focos suaves (los conos se van detrás para que la cámara no quede dentro y el fondo siga negro)
+function gymOn(m) { gym.visible = true; mood(m); key.intensity = 110; back.intensity = 170; cones[0].position.set(-2.4, 12, -5.5); cones[1].position.set(2.4, 12, -6); }
+// makeBar() = barra con discos; barOn(B, P, color) la coloca sobre los trapecios del jugador P y pinta los cantos de los discos
+function makeBar() {
+  const g = reg(new THREE.Group()); scene.add(g); const steel = new THREE.MeshStandardMaterial({ color: '#4a515c', roughness: .5, metalness: .9, envMapIntensity: .5 }), edge = new THREE.MeshBasicMaterial({ color: LIME });
+  const cyl = (r, h, z, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40), m); c.rotation.x = Math.PI / 2; c.position.z = z; g.add(c); };
+  cyl(.015, 2.1, 0, steel); for (const sg of [-1, 1]) { cyl(.21, .05, sg * .8, M.body); cyl(.15, .04, sg * .86, M.body); cyl(.03, .03, sg * .75, steel); for (const [r, z] of [[.21, .8], [.15, .88]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .01, 8, 48), edge); t.position.z = sg * z; g.add(t); } }
+  g.edge = edge; return g;
+}
+const barbell = makeBar(), barbell2 = makeBar();
 // focos (conos de luz)
 const cones = [];
 for (const [x, z] of [[-1, 0], [2, .2]]) { const g = new THREE.ConeGeometry(2.4, 12, 32, 1, true); g.translate(0, -6, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#9cc8ff', transparent: true, opacity: .035, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.position.set(x, 12, z); scene.add(m); cones.push(m); }
@@ -144,13 +168,14 @@ function makePlayer(outline) {
   const leg = z => { const th = new THREE.Group(); th.position.set(0, -.02, z); pelvis.add(th); add(th, cap(.085, .3), 0, -.22, 0); const kn = new THREE.Group(); kn.position.y = -.46; th.add(kn); add(kn, cap(.06, .34), 0, -.23, 0); const an = new THREE.Group(); an.position.y = -.46; kn.add(an); add(an, cap(.055, .16), .07, -.04, 0, Math.PI / 2); return { th, kn, an }; };
   const arm = z => { const sh = new THREE.Group(); sh.position.set(0, .56, z); torso.add(sh); add(sh, cap(.055, .22), 0, -.16, 0); const el = new THREE.Group(); el.position.y = -.33; sh.add(el); add(el, cap(.045, .2), 0, -.14, 0); const hand = new THREE.Group(); hand.position.y = -.31; el.add(hand); add(hand, new THREE.SphereGeometry(.06, 12, 10), 0, 0, 0); return { sh, el, hand }; };
   const lb = leg(-.11), lf = leg(.11), ab = arm(-.23), af = arm(.23);
-  const P = { root, outMat, hand: af.hand, handB: ab.hand };
+  const P = { root, outMat, torso, hand: af.hand, handB: ab.hand };
   // pose con los ángulos de POSE (vista lateral, mirando a +x); yaw gira todo el cuerpo (Math.PI = mira a -x)
   P.set = (p, x, z, lift = 0, yaw = 0, look = 0) => {
     root.visible = true; root.rotation.z = 0; const L = .46, hh = Math.max(Math.cos(p.hb) + Math.cos(p.hb - p.kb), Math.cos(p.hf) + Math.cos(p.hf - p.kf));
     root.position.set(x, L * hh + .1 + lift, z); root.rotation.y = yaw; torso.rotation.z = -p.tor;
     for (const [l, h, k, f] of [[lb, p.hb, p.kb, p.fb], [lf, p.hf, p.kf, p.ff]]) { l.th.rotation.z = h; l.kn.rotation.z = -k; l.an.rotation.z = -f - (h - k); }
     ab.sh.rotation.z = p.sb + p.tor; ab.el.rotation.z = p.eb; af.sh.rotation.z = p.sf + p.tor; af.el.rotation.z = p.ef; head.rotation.z = look;
+    const ao = p.ao || 0; ab.sh.rotation.x = ao; af.sh.rotation.x = -ao; // p.ao (2026-12-17): codos hacia fuera, en radianes
     // p.vg (2026-12-10): rodillas hacia dentro (valgo), en radianes; 0 = rodillas alineadas con los pies
     const vg = p.vg || 0; lf.th.rotation.x = vg; lf.kn.rotation.x = -2 * vg; lb.th.rotation.x = -vg; lb.kn.rotation.x = 2 * vg;
     // p.ab (2026-12-12): separación de pies (abducción) en radianes; negativo = piernas cruzadas
@@ -158,6 +183,7 @@ function makePlayer(outline) {
   };
   P.hands = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0), b = V(0, 0, 0); ab.hand.getWorldPosition(a); af.hand.getWorldPosition(b); return a.add(b).multiplyScalar(.5); };
   P.feet = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0), b = V(0, 0, 0); lb.an.getWorldPosition(a); lf.an.getWorldPosition(b); return [a, b]; }; // 2026-12-14: tobillos [atrás, delante]
+  P.ankles = [lb.an, lf.an];
   P.headPos = () => { root.updateMatrixWorld(true); const a = V(0, 0, 0); head.getWorldPosition(a); return a; };
   return P;
 }
@@ -263,6 +289,24 @@ function run(ph, o) {
 function runContact(ph, om) { const n = Math.floor((ph - Math.PI / 2) / Math.PI), pc = Math.PI / 2 + n * Math.PI; return { age: (ph - pc) / om, front: ((n % 2) + 2) % 2 === 0 }; }
 // línea en L: cadera → suelo bajo la cadera → pie (enseña cuánto cae el pie por delante del cuerpo)
 function stepGap(P, front, col, a) { const hip = P.root.position.clone(), ft = P.feet()[front ? 1 : 0]; eyeGeo.setFromPoints([hip, V(hip.x, .02, ft.z), V(ft.x, .02, ft.z)]); eyeLine.computeLineDistances(); eyeLine.material.color.set(col); eyeLine.visible = true; eyeLine.material.opacity = a; return ft; }
+
+// ---------- sentadilla (2026-12-17) ----------
+// squat(P, k, SQ.good|SQ.bad|pose, x, z, yaw, bar) = sentadilla con la punta del pie fija en (x, z): k = 0 de pie, 1 abajo. SQ.bad levanta los talones
+// y vuelca el tronco; SQ.good mantiene el pie entero en el suelo. bar = true manos en la barra (si no, brazos al frente). Devuelve la pose usada.
+// tip(P, x, a) vuelca al jugador a radianes hacia delante sobre la punta del pie. heelPos(P, i) = talón (0 atrás, 1 delante).
+const SQ = {
+  up: { tor: R(5), hb: R(2), kb: R(4), fb: 0, hf: R(2), kf: R(4), ff: 0, ab: R(12), vg: 0 },
+  good: { tor: R(33), hb: R(90), kb: R(119), fb: 0, hf: R(90), kf: R(119), ff: 0, ab: R(14), vg: 0 },
+  bad: { tor: R(56), hb: R(84), kb: R(130), fb: R(32), hf: R(84), kf: R(130), ff: R(32), ab: R(12), vg: R(4) },
+};
+function squat(P, k, o, x, z, yaw = 0, withBar = true, look = 0) {
+  const b = mix(SQ.up, o, k), arms = withBar ? { sb: R(-38) - b.tor, eb: R(188), sf: R(-38) - b.tor, ef: R(188), ao: R(38) } : { sb: R(lerp(8, 84, k)), eb: R(lerp(12, 6, k)), sf: R(lerp(8, 84, k)), ef: R(lerp(12, 6, k)), ao: R(4) };
+  const p = { ...b, ...arms }, L = .46, c = Math.cos(b.ab), off = x => .16 * Math.cos(b.ff) + x, dx = off(L * c * (Math.sin(b.hf) + Math.sin(b.hf - b.kf)));
+  P.set(p, x - dx * Math.cos(yaw), z + dx * Math.sin(yaw), .16 * Math.sin(b.ff), yaw, look); return p;
+}
+function tip(P, x, a) { const r = P.root, dx = r.position.x - x, dy = r.position.y; r.rotation.z = -a; r.position.x = x + dx * Math.cos(a) + dy * Math.sin(a); r.position.y = dy * Math.cos(a) - dx * Math.sin(a); }
+function heelPos(P, i) { const a = P.feet()[i], b = V(-.06, -.04, 0); P.root.updateMatrixWorld(true); const an = P.ankles[i]; return an.localToWorld(b); }
+function barOn(B, P, col, glow = 1) { P.root.updateMatrixWorld(true); B.visible = true; B.position.copy(P.torso.localToWorld(V(-.19, .6, 0))); B.rotation.set(0, P.root.rotation.y, 0); B.edge.color.set(col).multiplyScalar(glow); }
 
 // ---------- piezas de apoyo ----------
 const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false });
@@ -1026,8 +1070,65 @@ const SCENES = {
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
   },
   // --- 2026-12-07: FORGE esquemática en 3D (nunca foto). Placa de carbono que flexiona, talón amortiguado, soporte de arco.
+  // ===== 2026-12-17: gimnasio, sentadilla (talones) =====
+  // gancho: la cámara cae con la barra hasta ras de suelo, cámara lenta en los talones que se despegan; en "apoyo" el pie entero pega en el suelo
+  squathook3d(u, S) {
+    gymOn('cold'); key.intensity = 55; back.intensity = 90;
+    const kf = S.at('fuerza'), ka = S.at('apoyo'), kc = S.at('Casi');
+    const k = u < .55 ? ease(u / .55) * .8 : .8 + .2 * ease((u - .55) / 1.2), fix = eout((u - ka + .05) / .22);
+    squat(hero, k, mix(SQ.bad, SQ.good, fix), 0, 0, 0, true, R(8)); if (!fix && u > .9) hero.root.position.y += Math.sin(u * 23) * .004;
+    barOn(barbell, hero, fix > .5 ? LIME : RED, 1);
+    const h = heelPos(hero, 1), lift = clamp((u - .6) / .3) * (1 - fix);
+    bar(V(h.x - .02, .005, h.z + .02), V(h.x - .02, Math.max(.02, h.y), h.z + .02), RED, lift, .014);
+    floorRing.visible = true; floorRing.position.set(fix ? .02 : h.x, .01, h.z); floorRing.material.color.set(fix ? LIME : RED);
+    floorRing.material.opacity = fix ? Math.max(.25, 1 - (u - ka) / .7) : lift * (.6 + .3 * Math.sin(u * 9)); floorRing.scale.setScalar(fix ? .45 + .9 * eout((u - ka) / .5) : .4);
+    const [p, g, f] = keys(u, [[0, V(2.3, 2.5, 2.4), V(0, 1.45, 0), 46], [.6, V(-.9, .28, 2.5), V(-.08, .36, 0), 40], [kc, V(-1.35, .2, 1.5), V(-.08, .26, .1), 40], [kf, V(-.5, .3, 3.0), V(0, .48, 0), 42], [ka - .05, V(.2, .4, 3.8), V(.02, .58, 0), 42], [S.dur + .4, V(1.5, .5, 3.7), V(.02, .6, 0), 42]]);
+    const sh = fix > 0 ? Math.max(0, 1 - (u - ka) / .35) * .03 : 0; p.y += Math.sin(u * 70) * sh; C(p, g, f, R(lerp(6, -3, u / S.dur)));
+    const a0 = clamp((u - .05) / .2) * (1 - clamp((u - kc + .1) / .15)); if (a0 > 0) hud(text3d('¿TALONES ARRIBA?', LIME, .04), .96, 620, 470, a0);
+    const a2 = clamp((u - ka + .05) / .2); if (a2 > 0) hud(text3d('APOYO', LIME, .13), 1.45, 620, 470, a2);
+    if (u > .6 && u < .74) S.fx.push(() => { o.fillStyle = `rgba(255,90,70,${(1 - (u - .6) / .14) * .5})`; o.fillRect(0, 0, W, H); });
+    S.fx.push(() => { label('CASI NUNCA ES LA FUERZA', 470, 1560, { a: clamp((u - kc) / .3) * (1 - clamp((u - ka + .2) / .15)), size: 40, bg: '#f4f6f0', s: 1 }); label('ES TU APOYO', 470, 1570, { a: a2, size: 46 }); });
+  },
+  // error: 20:15, baja de golpe, plano de las puntas, y vuelca hacia delante con la barra
+  tipsquat3d(u, S) {
+    gymOn('warm');
+    const kb = S.at('barra'), kr = S.at('rápido'), kp = S.at('puntas'), kc = S.at('caes'), kd = S.at('delante');
+    const k = ease((u - kr + .15) / .5), fall = Math.pow(clamp((u - kc) / .75), 2);
+    const br = Math.sin(u * 4) * .012 * (1 - k); squat(hero, Math.max(0, k * .95 + Math.abs(br)), mix(SQ.bad, SQ.bad, 0), 0, 0, 0, true, 0); tip(hero, 0, R(34) * fall);
+    barOn(barbell, hero, u > kr ? RED : '#ffb070', .9);
+    const a = clamp((u - kr - .3) / .3) * 1; const ft = V(.0, .012, .2);
+    floorRing.visible = a > 0; floorRing.material.color.set(RED); floorRing.material.opacity = a * (.65 + .3 * Math.sin(u * 10)); floorRing.position.copy(ft); floorRing.scale.setScalar(.32);
+    const h = heelPos(hero, 1); if (a > 0 && u < kc + .05) bar(V(h.x - .02, .005, h.z + .02), V(h.x - .02, h.y, h.z + .02), RED, a, .012);
+    const [p, g, f] = keys(u, [[0, V(3.6, 1.0, 2.6), V(0, 1.25, 0), 42], [kb, V(2.9, 1.2, 1.9), V(0, 1.35, 0), 40], [kr - .1, V(2.6, .9, 2.5), V(0, 1.1, 0), 42], [kr + .5, V(1.5, .4, 2.6), V(0, .55, 0), 42], [kp - .25, V(.95, .24, 1.6), V(-.04, .24, .1), 42], [kp + .3, V(.6, .22, 1.6), V(-.04, .24, .1), 42], [kc + .1, V(.7, .6, 3.9), V(.25, .58, 0), 44], [S.dur + .3, V(1.6, .5, 3.9), V(.35, .55, 0), 44]]);
+    const sh = fall > .9 ? .04 * Math.max(0, 1 - (u - kc - .72) / .4) : 0; p.y += Math.sin(u * 80) * sh; C(p, g, f, R(lerp(-4, 6, u / S.dur)));
+    const ap = clamp((u - kp + .05) / .2) * (1 - clamp((u - kc + .12) / .12)); if (ap > 0) hud(text3d('A LAS PUNTAS', RED, .032), .6, 620, 470, ap);
+    const ad = clamp((u - kd + .05) / .2); if (ad > 0) hud(text3d('¡TE VAS!', RED, .17), 1.9, 620, 470, ad);
+    if (u > kd + .25 && u < kd + .4) S.fx.push(() => { o.fillStyle = `rgba(255,70,50,${(1 - (u - kd - .25) / .15) * .5})`; o.fillRect(0, 0, W, H); });
+    S.fx.push(() => { label('20:15 · GIMNASIO', 470, 1480, { a: clamp((u - .15) / .3) * (1 - clamp((u - kr + .2) / .2)), size: 44, bg: '#f4f6f0' }); label('BAJAS RÁPIDO', 470, 1560, { a: clamp((u - kr + .05) / .25) * (1 - clamp((u - kp + .2) / .2)), size: 44, bg: '#ff4a3a', fg: '#fff' }); label('EL PESO SE VA DELANTE', 470, 1560, { a: clamp((u - kp) / .25), size: 42, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // solución: sentadilla sin peso, pie entero en el suelo; frontal (anchura) → talón → cadera de perfil → cuenta 1·2·3 → X10
+  rootsquat3d(u, S) {
+    gymOn('lime');
+    const kh = S.at('hombros'), kt = S.at('talón'), kc = S.at('cadera'), kb = S.at('baja'), k3 = S.at('tres'), kd = S.at('Diez');
+    let k; if (u < kt - .2) k = .12 * ease(u / 1.2); else if (u < kb) k = lerp(.12, .62, ease((u - kt + .2) / (kb - kt))); else if (u < kd - .1) k = lerp(.62, 1, ease((u - kb) / (k3 + .25 - kb))); else { const q = ((u - kd + .1) % 1.5) / 1.5; k = q < .4 ? 1 - ease(q / .4) : ease((q - .4) / .6); }
+    squat(hero, k, SQ.good, 0, 0, 0, false, R(6));
+    const hp = heelPos(hero, 1), pul = .6 + .35 * Math.sin(u * 8);
+    const aw = clamp((u - .3) / .3) * (1 - clamp((u - kt + .25) / .2)), ah = clamp((u - kt + .1) / .25) * (1 - clamp((u - kc) / .2)), ac = clamp((u - kc + .05) / .25) * (1 - clamp((u - kd + .15) / .15));
+    if (aw > 0) { const ft = hero.feet(); bar(V(.12, .03, ft[0].z), V(.12, .03, ft[1].z), LIME, aw, .012); }
+    if (ah > 0) bar(V(hp.x - .03, .008, hp.z + .09), V(hp.x + .3, .008, hp.z + .09), LIME, ah, .011);
+    if (ac > 0) { hero.root.updateMatrixWorld(true); bar(hero.torso.localToWorld(V(-.2, -.02, 0)), hero.torso.localToWorld(V(-.2, .64, 0)), LIME, ac, .012); }
+    floorRing.visible = u > kt - .1; floorRing.material.color.set(LIME); floorRing.material.opacity = u > kd - .1 ? .35 : pul * clamp((u - kt + .1) / .2); floorRing.position.set(hp.x + .08, .01, hp.z); floorRing.scale.setScalar(.45);
+    const [p, g, f] = keys(u, [[0, V(4.6, .9, 1.4), V(0, .95, 0), 40], [kh, V(4.4, .55, .3), V(0, .8, 0), 40], [kt - .1, V(2.6, .3, 1.6), V(-.05, .45, 0), 40], [kt + .35, V(-.75, .22, 1.75), V(0, .28, .1), 42], [kc - .15, V(-.95, .25, 1.75), V(0, .3, .1), 42], [kc + .35, V(-.7, .7, 4.3), V(-.1, .8, 0), 42], [k3, V(.5, .7, 4.4), V(-.05, .76, 0), 42], [kd, V(1.6, .7, 4.3), V(0, .86, 0), 42], [S.dur + .4, V(3.2, 1.0, 3.6), V(0, 1.0, 0), 44]]);
+    C(p, g, f, R(4));
+    const n = u < k3 - .02 ? (u < kb + .3 ? 1 : 2) : 3, t0 = [0, kb, kb + .3, k3 - .02][n], an = u > kb - .05 && u < kd - .1 ? clamp((u - t0 + .05) / .15) : 0;
+    if (an > 0) hud(text3d(String(n), LIME, .3), 2.4, 620, 250, an);
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .22), 2.4, 580, 250, ad);
+    const st = [[0, kt, 'PIES A LA ANCHURA DE HOMBROS'], [kt, kc, 'TALÓN PEGADO AL SUELO'], [kc, kb, 'CADERA ATRÁS'], [kb, kd, 'BAJA CONTANDO TRES'], [kd, 99, '10 SIN PESO PRIMERO']].find(([a, b]) => u >= a - .15 && u < b - .15);
+    S.fx.push(() => { if (st) label(st[2], 470, 1575, { a: clamp((u - st[0] + .15) / .25), size: 42 }); });
+  },
   forge3d(u, S) {
-    studio.visible = true; mood('white'); FORGE.g.visible = true; key.intensity = 45;
+    studio.visible = true; mood('white'); FORGE.g.visible = true; key.intensity = 45; const sf = !!S.s.soft; // 2026-12-17: "soft": true = plantilla entera en cuadro, sin neblina del foco y sin quemar FORGE ni el talón
+    if (sf) { cones[0].position.set(-2.4, 12, -7); cones[1].position.set(2.4, 12, -7.5); back.intensity = 120; }
     const kf = S.at('FORGE'), kc = S.at('carbono'), kt = S.at('talón'), ka = S.at('arco');
     // flexión en bucle del antepié (despegue)
     const ph = (u % 1.3) / 1.3, bend = Math.max(0, Math.sin(Math.PI * clamp((ph - .1) / .5))) * (u > kc - .2 ? 1 : .35);
@@ -1035,8 +1136,9 @@ const SCENES = {
     FORGE.heel.material.emissiveIntensity = .25 + (u > kt - .1 ? .7 * (.6 + .4 * Math.sin(u * 7)) : 0);
     FORGE.arch.material.emissiveIntensity = u > ka - .1 ? .45 + .15 * Math.sin(u * 7) : .08; FORGE.edge.material.opacity = u > kc - .1 ? .85 : .3;
     const [cp, cg, f] = keys(u, [[0, V(-.4, 1.6, 5.2), V(0, .75, 0), 38], [kc, V(.2, 1.5, 4.6), V(0, .75, 0), 36], [S.dur + .5, V(.8, 1.7, 4.8), V(0, .8, 0), 38]]);
+    if (sf) { cp.sub(cg).multiplyScalar(1.62).add(cg); cp.x += .2; cg.x += .2; cg.y -= .1; FORGE.heel.material.emissiveIntensity *= .5; FORGE.heel.material.color.set('#16263c'); } else FORGE.heel.material.color.set('#8cbcff');
     C(cp, cg, f, R(-3));
-    const af = clamp((u - kf) / .25); if (af > 0) hud(text3d('FORGE', LIME, .8), 7, 600, 470, af);
+    const af = clamp((u - kf) / .25); if (af > 0) { if (sf) hud(text3d('FORGE', LIME, .42), 4, 620, 470, af); else hud(text3d('FORGE', LIME, .8), 7, 600, 470, af); }
     const ac = clamp((u - kc) / .3), at = clamp((u - kt) / .3), aa = clamp((u - ka) / .3);
     S.fx.push(() => { label('PLACA DE CARBONO', 470, 1330, { a: ac, size: 38 }); label('TALÓN AMORTIGUADO', 470, 1420, { a: at, size: 38, bg: '#8cbcff' }); label('SOPORTE DE ARCO', 470, 1510, { a: aa, size: 38, bg: '#f4f6f0' }); smallNote('Representación ilustrativa', 1595); });
   },
@@ -1055,6 +1157,18 @@ const SCENES = {
       if (a1 > 0) hud(text3d(CT.q1, '#f4f6f0', CT.s || .3), CT.d || 4, 600, 470, a1);
       if (a2 > 0) hud(text3d(CT.q2, LIME, CT.s || .3), CT.d || 4, 760, 470, a2);
       S.fx.push(() => { label(CT.label, 470, 1480, { a: am, size: 38 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1590); o.restore(); });
+      return;
+    }
+    // 2026-12-17: "court": "gym" = cierre de gimnasio (protagonista con el pie entero en el suelo, rival rojo de puntillas en la tarima de al lado)
+    if (CT && CT.court === 'gym') {
+      gymOn('lime');
+      const k = .5 - .5 * Math.cos(u * 2.1 + .9); squat(hero, k, SQ.good, .1, .45, 0, true, R(6)); barOn(barbell, hero, LIME, .9);
+      squat(rival, .5 - .5 * Math.cos(u * 2.1), SQ.bad, -.3, -1.75, 0, true, 0); barOn(barbell2, rival, RED, .9);
+      const a = lerp(R(62), R(36), u / S.dur); C(orbit(V(0, 0, -.5), 7.2, a, 1.0), V(-.1, 1.26, -.5), 42, R(-4));
+      const a1 = clamp((u - S.at(CT.w1) + .1) / .25), a2 = clamp((u - S.at(CT.w2) + .1) / .25), am = clamp((u - S.at(CT.k1)) / .3);
+      if (a1 > 0) hud(text3d(CT.q1, CT.c1 || '#f4f6f0', CT.s || .2), CT.d || 3, 600, 470, a1);
+      if (a2 > 0) hud(text3d(CT.q2, LIME, CT.s || .2), CT.d || 3, 760, 470, a2);
+      S.fx.push(() => { label(CT.label, 470, 1520, { a: am, size: 38 }); o.save(); o.font = '48px Anton'; o.textAlign = 'center'; o.fillStyle = 'rgba(244,246,240,.9)'; o.letterSpacing = '10px'; o.fillText('FETBULL', 470, 1612); o.restore(); });
       return;
     }
     if (CT && CT.court === 'padel') {
