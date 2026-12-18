@@ -221,6 +221,30 @@ function reach(P, p, x, z, yaw, target, k) {
   q.sb = Math.acos(clamp((h.y + .64 * .5 - target.y) / .64, -1, 1)); P.set(q, x, z, 0, yaw); P.root.updateMatrixWorld(true); P.handB.getWorldPosition(h);
   const nx = x + (target.x - h.x) * k, nz = z + (target.z - h.z) * k; P.set(mix(p, q, k), nx, nz, 0, yaw); return [nx, nz];
 }
+// 2026-12-18 (baloncesto, tiro): TPOSE.set = balón al pecho con rodillas algo dobladas; TPOSE.dip = rodillas dobladas (carga); TPOSE.rise = piernas
+// estiradas, brazos arriba, suelta el balón (úsala con lift); TPOSE.stiff = de pie con las rodillas rectas, balón al pecho; TPOSE.push = rodillas
+// rectas y solo los brazos empujando (tiro plano). shooter(P, k, x, z, good) = jugador tirando (k: 0 set, 1 abajo, 2 suelta arriba, 3 cae) y
+// devuelve dónde va el balón en las manos; shotBall(P0, good, t) = balón t segundos después de soltarlo (good entra limpio; si no, se queda
+// corto, pega en la parte delantera del aro y rebota hacia fuera).
+const TPOSE = {
+  set: { tor: R(6), hb: R(8), kb: R(16), fb: R(2), hf: R(14), kf: R(18), ff: R(2), sb: R(92), eb: R(88), sf: R(100), ef: R(84), ab: R(6), vg: 0 },
+  dip: { tor: R(16), hb: R(40), kb: R(82), fb: R(2), hf: R(44), kf: R(84), ff: R(2), sb: R(88), eb: R(92), sf: R(96), ef: R(88), ab: R(6), vg: 0 },
+  rise: { tor: R(-3), hb: R(-6), kb: R(4), fb: R(32), hf: R(4), kf: R(4), ff: R(32), sb: R(150), eb: R(28), sf: R(166), ef: R(12), ab: R(6), vg: 0 },
+  stiff: { tor: R(4), hb: R(-3), kb: R(3), fb: 0, hf: R(3), kf: R(3), ff: 0, sb: R(84), eb: R(92), sf: R(92), ef: R(88), ab: 0, vg: 0 },
+  push: { tor: R(12), hb: R(-3), kb: R(3), fb: R(4), hf: R(3), kf: R(3), ff: R(4), sb: R(112), eb: R(16), sf: R(118), ef: R(10), ab: 0, vg: 0 },
+};
+function shooter(P, k, x, z, good, look = R(18)) {
+  let p, lift = 0;
+  if (good) { if (k < 1) p = mix(TPOSE.set, TPOSE.dip, ease(k)); else if (k < 2) { const q = k - 1; p = mix(TPOSE.dip, TPOSE.rise, eout(q * 1.15)); lift = .28 * Math.sin(Math.PI * Math.min(1, q * .55)); } else if (k < 3) { const q = k - 2; p = TPOSE.rise; lift = .28 * Math.sin(Math.PI * (.55 + .45 * q)); } else p = mix(TPOSE.rise, { ...TPOSE.set, sb: R(60), eb: R(30), sf: R(80), ef: R(30) }, eout(k - 3)); }
+  else { if (k < 1) p = mix(TPOSE.stiff, { ...TPOSE.stiff, tor: R(8) }, k); else if (k < 2) p = mix(TPOSE.stiff, TPOSE.push, eout(k - 1)); else if (k < 3) p = TPOSE.push; else p = mix(TPOSE.push, { ...TPOSE.stiff, sb: R(30), eb: R(30), sf: R(40), ef: R(30) }, eout(k - 3)); }
+  P.set(p, x, z, Math.max(0, lift), 0, look); return P.hands().add(V(.09, .13, 0));
+}
+function shotBall(P0, good, t) {
+  if (good) { const T = .95, top = V(RIM.x, RIM.y + .14, 0); if (t < T) return arcP(P0, top, t / T, Math.max(.6, 4.35 - (P0.y + top.y) / 2)); const q = t - T; return V(RIM.x, Math.max(.15, top.y - 1.2 * q - 4.9 * q * q), 0); }
+  const T = .9, hit = V(RIM.x - .33, RIM.y + .06, 0); if (t < T) return arcP(P0, hit, t / T, Math.max(.4, 3.75 - (P0.y + hit.y) / 2));
+  const q = t - T, y = hit.y + 1.5 * q - 4.9 * q * q, x = hit.x - 1.1 * q;
+  if (y > .15) return V(x, y, .1 * q); const q0 = (1.5 + Math.sqrt(1.5 * 1.5 + 4 * 4.9 * (hit.y - .15))) / 9.8, r = q - q0; return V(x, .15 + Math.abs(Math.sin(r * 5)) * 1.2 * Math.exp(-r * 1.6), .1 * q);
+}
 const ARMS_UP = { sb: R(150), eb: R(25), sf: R(170), ef: R(10) };
 function mix(a, b, x) { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k] ?? a[k], x); return o; }
 function walk(ph) { const sw = Math.sin(ph); return { tor: R(14), hb: R(30) * -sw, kb: R(14 + 50 * Math.max(0, Math.sin(ph + 1.2))), fb: 0, hf: R(30) * sw, kf: R(14 + 50 * Math.max(0, Math.sin(ph + Math.PI + 1.2))), ff: 0, sb: R(34) * sw, eb: R(60), sf: R(34) * -sw, ef: R(60) }; }
@@ -1069,6 +1093,71 @@ const SCENES = {
     const st = steps.find(([a, b]) => u >= a - .2 && u < b - .2 || (b === 99 && u >= a - .2));
     S.fx.push(() => { if (st) label(st[2], 470, 1500, { a: clamp((u - st[0] + .2) / .3), size: 44 }); });
   },
+  // ===== 2026-12-18: baloncesto, tiro que se queda corto (piernas) =====
+  // GANCHO: tiro plano con las rodillas rectas; la cámara persigue el balón, cámara lenta, pega en la parte delantera del aro (destello rojo).
+  // En "son" repetición de perfil a ras de suelo: piernas rectas con barra roja. ¿CORTOS? → PIERNAS
+  shothook3d(u, S) {
+    court.visible = true; mood('cold');
+    const A = .5, B = 1.75, s = slow(u, A, B, .3), X0 = -2.4, TR = .32;
+    const kn = S.at('No'), kp = S.at('puntería'), ks = S.at('son'), kl = S.at('piernas'), RP = ks - .05;
+    const k = s < TR ? 1 + s / TR : 2 + clamp((s - TR) / .35) + clamp((s - TR - .35) / .5);
+    const hand = shooter(hero, u > RP ? 1.0 : k, X0, 0, false, R(20));
+    const P0 = shooter(hero, 2, X0, 0, false, R(20)); shooter(hero, u > RP ? 1.0 : k, X0, 0, false, R(20));
+    ball.visible = true; const tb = s - TR; ball.position.copy(u > RP ? hand : tb < 0 ? hand : shotBall(P0, false, tb)); ball.rotation.set(0, 0, -s * 7);
+    const sh = TR + .9, hitU = sh < A + (B - A) * .3 ? A + (sh - A) / .3 : sh + (B - A) * .7; // u del golpe en el aro
+    rimLight.intensity = 8 + (u > hitU && u < hitU + .5 ? 14 * (1 - (u - hitU) / .5) : 0); if (u > hitU) rimLight.color.set('#ff3a2a'); else rimLight.color.set('#ff7a1a');
+    if (u < A) C(V(X0 - 2.3, .5, 2.6), V(X0 + 1.0, 1.55, 0), 44, R(5));
+    else if (u < RP) { const b = ball.position, e = ease((u - A) / (hitU - A)), cp = V(lerp(X0 - 2.3, RIM.x - 2.0, e), lerp(.5, RIM.y - .55, e), lerp(2.6, 1.25, e)); const g = b.clone().lerp(RIM, .5 + .3 * e); if (u > hitU) cp.y += Math.sin(u * 70) * .03 * Math.max(0, 1 - (u - hitU) / .4); C(cp, g, 42, R(5)); }
+    else { const e = ease((u - RP) / (S.dur - RP + .3)); C(V(X0 + .3 + .2 * e, .4, 3.4 - .25 * e), V(X0 + .1, .85, 0), 40, R(-4)); }
+    if (u > RP) { const hp = hero.root.position.clone(), ft = hero.feet()[1]; const al = clamp((u - kl + .2) / .25); bar(V(hp.x + .02, hp.y - .05, .13), V(ft.x, ft.y, .13), RED, al, .02); floorRing.visible = al > 0; floorRing.material.color.set(RED); floorRing.material.opacity = al * (.6 + .3 * Math.sin(u * 9)); floorRing.position.set(X0 + .05, .01, 0); floorRing.scale.setScalar(.6); }
+    const fl = u > RP ? (u - RP) / .12 : (u - hitU) / .14; if (fl > 0 && fl < 1) S.fx.push(() => { o.fillStyle = u > RP ? `rgba(255,255,255,${(1 - fl) * .85})` : `rgba(255,70,50,${(1 - fl) * .5})`; o.fillRect(0, 0, W, H); });
+    const a0 = clamp((u - .05) / .2) * (1 - clamp((u - kn + .1) / .15)); if (a0 > 0) hud(text3d('¿CORTOS?', LIME, .1), 1.5, 600, 470, a0);
+    const a2 = clamp((u - kl + .05) / .2); if (a2 > 0) hud(text3d('PIERNAS', LIME, .11), 1.5, 600, 470, a2);
+    S.fx.push(() => { label('ÚLTIMO CUARTO', 470, 1480, { a: clamp((u - S.at('último') + .1) / .3) * (1 - clamp((u - kp + .1) / .2)), size: 40, bg: '#f4f6f0', s: 1 }); label('NO ES LA PUNTERÍA', 470, 1570, { a: clamp((u - kp + .1) / .3), size: 44, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // error: 21:40, cansado, de pie con las rodillas rectas (plano bajo de las rodillas, barra roja), empuja solo con los brazos y se queda corto
+  armshot3d(u, S) {
+    court.visible = true; mood('warm');
+    const kc = S.at('cansado'), kt = S.at('tiras'), kr = S.at('rodillas'), kb = S.at('brazos'), kq = S.at('queda'), kco = S.at('corto'), X0 = -2.3;
+    const TR = kb + .12, k = u < kt ? 0 : u < kb ? clamp((u - kt) / (kb - kt)) * .6 : u < TR ? 1 + (u - kb) / (TR - kb) : 2 + clamp((u - TR) / .3) + clamp((u - TR - .3) / .6);
+    const hand = shooter(hero, k, X0, 0, false, R(10)); if (u < kt) { hero.root.position.y += Math.sin(u * 5) * .012; }
+    const P0 = shooter(hero, 2, X0, 0, false, R(10)); shooter(hero, k, X0, 0, false, R(10));
+    ball.visible = true; ball.position.copy(u < TR ? hand : shotBall(P0, false, (u - TR) * 1.0)); ball.rotation.set(0, 0, -u * 6);
+    const hitU = TR + .9; rimLight.color.set(u > hitU ? '#ff3a2a' : '#ff7a1a'); rimLight.intensity = 8 + (u > hitU && u < hitU + .5 ? 12 * (1 - (u - hitU) / .5) : 0);
+    const ar = clamp((u - kr + .1) / .25) * (1 - clamp((u - kb + .2) / .2)); if (ar > 0) { const hp = hero.root.position.clone(), ft = hero.feet()[1]; bar(V(hp.x + .02, hp.y - .05, .13), V(ft.x, ft.y, .13), RED, ar, .02); }
+    const [cp, cg, f] = keys(u, [[0, V(X0 - 2.6, 1.0, 3.6), V(X0 + .3, 1.2, 0), 40], [kc, V(X0 - 1.6, .9, 3.4), V(X0 + .2, 1.1, 0), 40], [kr - .2, V(X0 + .9, .35, 2.4), V(X0, .6, 0), 40], [kb - .3, V(X0 + 1.1, .4, 2.6), V(X0, .7, 0), 40], [kb, V(X0 - .4, 1.1, 3.4), V(X0 + .6, 1.4, 0), 42], [TR + .2, V(X0 - 1.6, 1.0, 1.6), V(RIM.x - .6, 2.4, 0), 44], [S.dur + .3, V(X0 - 1.2, 1.1, 1.5), V(RIM.x - .5, 2.4, 0), 44]]);
+    if (u > hitU) cp.y += Math.sin(u * 70) * .03 * Math.max(0, 1 - (u - hitU) / .4); C(cp, cg, f, R(-4));
+    const ac = clamp((u - kco + .05) / .2); if (ac > 0) hud(text3d('¡CORTO!', RED, .12), 1.6, 600, 470, ac);
+    const fl = (u - hitU) / .14; if (fl > 0 && fl < 1) S.fx.push(() => { o.fillStyle = `rgba(255,70,50,${(1 - fl) * .5})`; o.fillRect(0, 0, W, H); });
+    const a0 = clamp(u / .25) * (1 - clamp((u - kt + .1) / .3));
+    S.fx.push(() => { big(['21:40'], 540, 640, 150, a0, '#ffe2c0'); label('RODILLAS RECTAS', 470, 1480, { a: clamp((u - kr + .05) / .3), size: 40, bg: '#ffd9b0', fg: '#1a0802', s: 1 }); label('SOLO CON LOS BRAZOS', 470, 1570, { a: clamp((u - kb + .1) / .3), size: 44, bg: '#ff4a3a', fg: '#fff' }); });
+  },
+  // solución: dobla las rodillas (barra lima en la pierna doblada), sube estirando las piernas (barra lima suelo → cadera), suelta arriba y entra
+  // limpio; después, 10 tiros en bucle cerca del aro (×10)
+  legshot3d(u, S) {
+    court.visible = true; mood('lime');
+    const kr = S.at('rodillas'), ks = S.at('sube'), kp = S.at('piernas'), ksu = S.at('suelta'), ka = S.at('arriba'), kd = S.at('Diez');
+    const X1 = -2.3, X2 = -.9, L = 1.75, inLoop = u > kd - .2;
+    let k, x = X1, tR = -1;
+    if (!inLoop) { k = u < kr ? ease(u / kr) * .4 : u < ks ? .4 + .6 * ease((u - kr) / (ks - kr)) : u < ka - .05 ? 1 + .95 * ease((u - ks) / (ka - .05 - ks)) : 1.95 + clamp((u - ka + .05) / .2) * .05 + clamp((u - ka - .15) / .3) + clamp((u - ka - .45) / .5); tR = ka - .05; }
+    else { const v = u - kd + .2, n = Math.floor(v / L), q = (v % L) / L; x = X2; k = q < .3 ? ease(q / .3) : q < .5 ? 1 + (q - .3) / .2 : q < .7 ? 2 + (q - .5) / .2 : 3 + (q - .7) / .3; tR = kd - .2 + n * L + .5 * L; }
+    const hand = shooter(hero, k, x, 0, true, R(22)), P0 = shooter(hero, 2, x, 0, true, R(22)); shooter(hero, k, x, 0, true, R(22));
+    ball.visible = true; ball.position.copy(u < tR ? hand : shotBall(P0, true, u - tR)); ball.rotation.set(0, 0, -u * 7);
+    const swish = u - tR - .95; rimLight.color.set(LIME); rimLight.intensity = 8 + (swish > 0 && swish < .5 ? 14 * (1 - swish / .5) : 0);
+    // barras: pierna doblada (rodillas) → suelo-cadera (piernas) → mano-aro (suelta)
+    const hp = hero.root.position.clone(), ft = hero.feet()[1];
+    const a1 = clamp((u - kr + .1) / .25) * (1 - clamp((u - ks + .1) / .2)), a2 = clamp((u - ks + .05) / .25) * (1 - clamp((u - ksu + .1) / .2)), a3 = clamp((u - ksu) / .25) * (1 - clamp((u - kd + .4) / .2));
+    if (a1 > 0) bar(V(hp.x + .02, hp.y - .05, .13), V(ft.x, ft.y, .13), LIME, a1, .02);
+    else if (a2 > 0) bar(V(x - .25, .02, .3), V(x - .25, hp.y + .05, .3), LIME, a2, .02);
+    else if (a3 > 0) bar(P0.clone().add(V(0, .15, 0)), V(P0.x, P0.y + 1.0, 0), LIME, a3, .016);
+    const lq = !inLoop ? (u - ka - .5) : -1; floorRing.visible = inLoop || lq > 0; floorRing.material.color.set(LIME); floorRing.position.set(x + .05, .01, 0); floorRing.material.opacity = inLoop ? .35 : Math.max(0, 1 - lq / .8); floorRing.scale.setScalar(.6 + (inLoop ? 0 : .6 * eout(lq / .8)));
+    const [cp, cg, f] = keys(u, [[0, V(X1 + 3.2, 1.0, 4.0), V(X1, 1.0, 0), 40], [kr, V(X1 + 1.4, .45, 3.4), V(X1, .8, 0), 40], [ks - .1, V(X1 + 1.1, .45, 3.5), V(X1, .85, 0), 40], [kp, V(X1 - .4, .6, 4.2), V(X1, 1.3, 0), 42], [ksu, V(X1 - 1.9, .9, 3.2), V(X1 + 1.6, 2.4, 0), 44], [ka + .9, V(X1 - .6, 1.4, 2.2), V(RIM.x - .3, 2.8, 0), 44], [kd - .2, V(X1 - .4, 1.4, 2.4), V(RIM.x - .4, 2.6, 0), 44], [kd + .2, V(X2 + .2, 1.2, 7.4), V(X2 + .9, 1.9, 0), 44], [S.dur + .4, V(X2 - .5, 1.3, 7.0), V(X2 + 1.0, 2.0, 0), 44]]);
+    C(cp, cg, f, R(4));
+    const ad = clamp((u - kd + .05) / .25); if (ad > 0) hud(text3d('X10', LIME, .22), 2.2, 580, 470, ad);
+    const as = clamp((swish + .05) / .2) * (inLoop ? 0 : 1) * (1 - clamp((u - kd + .3) / .2)); if (as > 0) hud(text3d('¡DENTRO!', LIME, .1), 1.5, 600, 470, as);
+    const st = [[0, ks, '1 · DOBLA LAS RODILLAS'], [ks, ksu, '2 · SUBE CON LAS PIERNAS'], [ksu, kd, '3 · SUELTA ARRIBA'], [kd, 99, '10 TIROS CERCA DEL ARO']].find(([a, b]) => u >= a - .15 && u < b - .15);
+    S.fx.push(() => { if (st) label(st[2], 470, 1560, { a: clamp((u - st[0] + .15) / .25), size: 44 }); });
+  },
   // --- 2026-12-07: FORGE esquemática en 3D (nunca foto). Placa de carbono que flexiona, talón amortiguado, soporte de arco.
   // ===== 2026-12-17: gimnasio, sentadilla (talones) =====
   // gancho: la cámara cae con la barra hasta ras de suelo, cámara lenta en los talones que se despegan; en "apoyo" el pie entero pega en el suelo
@@ -1220,7 +1309,7 @@ const FORGE = (() => {
 // ---------- fotograma ----------
 window.render = async function (t) {
   await fontReady;
-  for (const x of all) x.visible = false; floorRing.scale.setScalar(1); rimLight.intensity = 8; key.intensity = 200; back.intensity = 320; FX.length = 0; eyeLine.material.color.set('#ffe9c8'); racketGlow(hero, 0); racketGlow(rival, 0);
+  for (const x of all) x.visible = false; floorRing.scale.setScalar(1); rimLight.intensity = 8; rimLight.color.set('#ff7a1a'); key.intensity = 200; back.intensity = 320; FX.length = 0; eyeLine.material.color.set('#ffe9c8'); racketGlow(hero, 0); racketGlow(rival, 0);
   followLights(0); key.position.set(-1, 12, 2); cones[0].position.set(-1, 12, 0); // 2026-12-14: focos a su sitio (las escenas de running los mueven)
   let i = SS.findIndex((X, k) => k === SS.length - 1 || t < SS[k + 1].T.start); if (i < 0) i = 0;
   const X = SS[i], u = Math.max(0, t - X.T.start), fn = SCENES[X.s.scene];

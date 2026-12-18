@@ -1,0 +1,18 @@
+{
+ "template": "hype3d.html",
+ "slot": "pm",
+ "sport": "basket",
+ "level": "principiante",
+ "topic": "Baloncesto: en el último cuarto tus tiros se quedan cortos no por puntería sino por las piernas; en el partido after-work, cansado, tiras con las rodillas rectas y solo con los brazos; doblar las rodillas, subir estirando las piernas y soltar el balón arriba; 10 tiros así cerca del aro (estilo hype 3D)",
+ "scenes": [
+  {"say": "¿Tus tiros se quedan cortos en el último cuarto? No es la puntería: son tus piernas.", "scene": "shothook3d", "hi": ["cortos", "último", "cuarto", "puntería", "piernas"]},
+  {"say": "Partido después del trabajo: vas cansado, tiras con las rodillas rectas, solo con los brazos… y se queda corto.", "scene": "armshot3d", "hi": ["trabajo", "cansado", "rodillas", "rectas", "brazos", "corto"]},
+  {"say": "Dobla las rodillas, sube estirando las piernas y suelta el balón arriba. Diez tiros así, cerca del aro.", "scene": "legshot3d", "hi": ["Dobla", "rodillas", "estirando", "piernas", "arriba", "Diez"]},
+  {"say": "Para cada salto, FORGE: placa de carbono, talón amortiguado y soporte de arco. En nuestro perfil.", "scene": "forge3d", "soft": true, "hi": ["salto", "FORGE", "carbono", "talón", "arco", "perfil"]},
+  {"say": "Mándaselo a tu compañero. ¿Tú tiras con los brazos o con las piernas?", "scene": "cta3d", "solo": true, "label": "MÁNDASELO A TU COMPAÑERO", "k1": "Mándaselo", "q": ["¿BRAZOS", "O PIERNAS?"], "qw": ["brazos", "piernas"], "qx": [470, 470], "qs": 0.42, "hi": ["Mándaselo", "compañero", "brazos", "piernas"]}
+ ],
+ "caption": "¿Tus tiros se quedan cortos en el último cuarto? 🏀 No es la puntería: son tus piernas. Partido después del trabajo, vas cansado, tiras con las rodillas rectas y solo con los brazos… y el balón se queda corto.\n\n👉 Dobla las rodillas\n👉 Sube estirando las piernas\n👉 Suelta el balón arriba\n\nPrueba 10 tiros así cerca del aro. Mándaselo a tu compañero de equipo. ¿Tú tiras con los brazos o con las piernas? 👇",
+ "hashtags": ["#baloncesto", "#basket", "#tiro", "#basketamateur", "#consejosbaloncesto", "#fetbull"],
+ "tiktok_title": "Tus tiros se quedan cortos al final del partido",
+ "music": {"bpm": 104, "key": "E"}
+}
